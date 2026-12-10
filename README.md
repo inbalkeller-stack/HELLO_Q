@@ -18,3 +18,8 @@ npm run build   # production build
 - `src/components/` — `SiteNav` (hover = bold + underline, as in the Figma prototype), `Instruments`, `ComingSoon`.
 - `public/instruments/*.svg`, `public/brand/q-logo.png` — assets exported from Figma.
 - Font: Brygada 1918 via `@fontsource/brygada-1918` (self-hosted).
+
+## Live site
+
+Published on GitHub Pages: https://inbalkeller-stack.github.io/HELLO_Q/
+Every push to `main` rebuilds the site (`.github/workflows/deploy.yml`) and publishes it to the `gh-pages` branch.

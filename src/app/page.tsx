@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { asset } from "@/lib/asset";
 import { InstrumentsArtboard, InstrumentsRow } from "@/components/Instruments";
 import { SiteNav } from "@/components/SiteNav";
 
@@ -14,7 +15,7 @@ export default function Home() {
       {/* Desktop artboard */}
       <main className="relative hidden aspect-[1728/1117] w-full overflow-hidden md:block">
         <img
-          src="/brand/q-logo.png"
+          src={asset("/brand/q-logo.png")}
           alt="Q"
           width={323}
           height={299}
@@ -38,7 +39,7 @@ export default function Home() {
         <SiteNav className="-mx-2 self-end" />
         <div className="flex items-end gap-3">
           <img
-            src="/brand/q-logo.png"
+            src={asset("/brand/q-logo.png")}
             alt="Q"
             width={323}
             height={299}

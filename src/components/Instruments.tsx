@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/asset";
 
 /**
  * The orchestra line-up from the Figma landing frame.
@@ -28,7 +29,7 @@ export function InstrumentsArtboard() {
       {instruments.map((i) => (
         <img
           key={i.name}
-          src={`/instruments/${i.name}.svg`}
+          src={asset(`/instruments/${i.name}.svg`)}
           alt={i.label}
           width={i.w}
           height={i.h}
@@ -47,7 +48,7 @@ export function InstrumentsRow() {
       {instruments.map((i) => (
         <img
           key={i.name}
-          src={`/instruments/${i.name}.svg`}
+          src={asset(`/instruments/${i.name}.svg`)}
           alt={i.label}
           width={i.w}
           height={i.h}

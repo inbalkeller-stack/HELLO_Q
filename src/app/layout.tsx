@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "@fontsource/brygada-1918/400.css";
 import "@fontsource/brygada-1918/500.css";
 import "@fontsource/brygada-1918/700.css";
+import "@fontsource/roboto/400.css";
+import "@fontsource/doto/400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

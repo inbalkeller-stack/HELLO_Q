@@ -52,8 +52,8 @@ export default function Home() {
         <img
           src={asset("/photo/music-stand.jpg")}
           alt="A music stand holding an iPad that shows a Q score"
-          width={1078}
-          height={1616}
+          width={1024}
+          height={1536}
           className="absolute max-w-none object-cover"
           style={{ left: u(598), top: u(830), width: u(539), height: u(808) }}
         />
@@ -74,8 +74,8 @@ export default function Home() {
         <img
           src={asset("/photo/music-stand.jpg")}
           alt="A music stand holding an iPad that shows a Q score"
-          width={1078}
-          height={1616}
+          width={1024}
+          height={1536}
           className="h-auto w-full max-w-sm"
         />
       </main>

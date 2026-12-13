@@ -6,7 +6,7 @@ import { asset } from "@/lib/asset";
 /**
  * The instruments along the sides of the landing page. The Figma file has three spreads
  * ("MacBook Pro 16" - 1", "- 6", "- 7"), each with its own line-up of icons; the page moves
- * from one spread to the next on its own.
+ * from one spread to the next on its own, swapping one icon at a time.
  * Each icon: [file, label, x, y, w, h] — its bounds on the 1728px-wide artboard.
  */
 type Icon = readonly [string, string, number, number, number, number];
@@ -47,24 +47,59 @@ export const spreads: readonly (readonly Icon[])[] = [
   ],
 ];
 
-const HOLD = 3200; // ms each spread stays
-const FADE = 700; // ms cross-fade, icons one after another
+const HOLD = 2600; // ms a spread stays complete
+const STEP = 110; // ms between two swaps: one icon at a time, quick enough to notice
 
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
-/** Advances through the spreads; respects reduced motion by swapping without the fade. */
-function useSpread() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % spreads.length), HOLD + FADE);
-    return () => clearInterval(t);
-  }, []);
-  return i;
+/**
+ * Going from one spread to the next, the icons are swapped one at a time (a hard cut, like
+ * flipping between the Figma frames). Each swap takes one icon away and puts the next spread's
+ * icon in on the same side of the page; the swaps alternate left and right.
+ */
+type Swap = { out?: number; in?: number };
+function swapsBetween(from: number, to: number): Swap[] {
+  const side = (s: number, left: boolean) =>
+    spreads[s].map((ic, k) => ({ k, left: ic[2] < 864 })).filter((i) => i.left === left).map((i) => i.k);
+  const lanes = [true, false].map((left) => {
+    const o = side(from, left), n = side(to, left);
+    return Array.from({ length: Math.max(o.length, n.length) }, (_, i) => ({ out: o[i], in: n[i] }));
+  });
+  const seq: Swap[] = [];
+  for (let i = 0; i < Math.max(lanes[0].length, lanes[1].length); i++) {
+    if (lanes[0][i]) seq.push(lanes[0][i]);
+    if (lanes[1][i]) seq.push(lanes[1][i]);
+  }
+  return seq;
 }
 
-/** Desktop: all three spreads are laid out; only the current one is visible. */
+function useSpread() {
+  const [state, setState] = useState({ from: 0, step: 0 });
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let from = 0, step = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const n = swapsBetween(from, (from + 1) % spreads.length).length;
+      step = reduce ? n : step + 1;
+      if (step >= n) { from = (from + 1) % spreads.length; step = 0; setState({ from, step }); t = setTimeout(tick, HOLD); return; }
+      setState({ from, step });
+      t = setTimeout(tick, STEP);
+    };
+    t = setTimeout(tick, HOLD);
+    return () => clearTimeout(t);
+  }, []);
+  const { from, step } = state;
+  const to = (from + 1) % spreads.length;
+  const done = swapsBetween(from, to).slice(0, step);
+  const gone = new Set(done.map((d) => d.out)), come = new Set(done.map((d) => d.in));
+  // is icon k of spread s on screen now
+  return (s: number, k: number) => (s === from && !gone.has(k)) || (s === to && step > 0 && come.has(k));
+}
+
+/** Desktop: all three spreads are laid out; only the icons on screen now are visible. */
 export function SpreadIconsArtboard() {
-  const current = useSpread();
+  const shown = useSpread();
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {spreads.map((icons, s) =>
@@ -75,17 +110,8 @@ export function SpreadIconsArtboard() {
             alt=""
             width={Math.ceil(w)}
             height={Math.ceil(h)}
-            className="absolute max-w-none transition-[opacity,transform] ease-out motion-reduce:transition-none"
-            style={{
-              left: u(x),
-              top: u(y),
-              width: u(w),
-              height: u(h),
-              opacity: s === current ? 1 : 0,
-              transform: s === current ? "none" : "translateY(calc(var(--u) * 14))",
-              transitionDuration: `${FADE}ms`,
-              transitionDelay: s === current ? `${FADE * 0.6 + k * 60}ms` : `${k * 40}ms`,
-            }}
+            className="absolute max-w-none"
+            style={{ left: u(x), top: u(y), width: u(w), height: u(h), visibility: shown(s, k) ? "visible" : "hidden" }}
           />
         )),
       )}
@@ -93,33 +119,28 @@ export function SpreadIconsArtboard() {
   );
 }
 
-/** Mobile: the current spread as a row, bottoms aligned. */
+/** Mobile: the line-up as a row; the icons swap one at a time just the same. */
 export function SpreadIconsRow() {
-  const current = useSpread();
+  const shown = useSpread();
+  const n = Math.max(...spreads.map((sp) => sp.length));
   return (
-    <div className="relative">
-      {spreads.map((icons, s) => (
-        <div
-          key={s}
-          aria-hidden={s !== current}
-          className={`flex items-end justify-between gap-3 transition-opacity duration-700 motion-reduce:transition-none ${
-            s === 0 ? "" : "absolute inset-0"
-          }`}
-          style={{ opacity: s === current ? 1 : 0 }}
-        >
-          {icons.map(([file, label, , , w, h], k) => (
-            <img
-              key={k}
-              src={asset(`/icons/${file}.svg`)}
-              alt={s === current ? label : ""}
-              width={Math.ceil(w)}
-              height={Math.ceil(h)}
-              className="min-w-0 shrink"
-              style={{ width: w * 0.32, height: "auto", maxHeight: 96 }}
-            />
-          ))}
-        </div>
-      ))}
+    <div className="flex items-end justify-between gap-3">
+      {Array.from({ length: n }, (_, k) => {
+        const s = spreads.findIndex((sp, i) => k < sp.length && shown(i, k));
+        if (s < 0) return null;
+        const [file, label, , , w, h] = spreads[s][k];
+        return (
+          <img
+            key={`${s}-${k}`}
+            src={asset(`/icons/${file}.svg`)}
+            alt={label}
+            width={Math.ceil(w)}
+            height={Math.ceil(h)}
+            className="min-w-0 shrink"
+            style={{ width: w * 0.32, height: "auto", maxHeight: 96 }}
+          />
+        );
+      })}
     </div>
   );
 }

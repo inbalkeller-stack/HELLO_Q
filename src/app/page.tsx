@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
+import { DotoLink } from "@/components/DotoLink";
 import { asset } from "@/lib/asset";
 import { SpreadIconsArtboard, SpreadIconsRow } from "@/components/SpreadIcons";
 import { SiteNav } from "@/components/SiteNav";
@@ -7,12 +7,9 @@ import { SiteNav } from "@/components/SiteNav";
 /** "Skip to Demo" — Brygada at rest; on hover it switches to Doto (Figma 39:1240 → 39:1242). */
 function SkipToDemo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/demo" className={`group inline-grid leading-normal ${className}`}>
-      <span className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible">Skip to Demo</span>
-      <span aria-hidden className="invisible col-start-1 row-start-1 font-doto group-hover:visible group-focus-visible:visible">
-        Skip to Demo
-      </span>
-    </Link>
+    <DotoLink href="/demo" className={className}>
+      Skip to Demo
+    </DotoLink>
   );
 }
 
@@ -29,7 +26,7 @@ export default function Home() {
     <>
       {/* Desktop artboard */}
       <main className="relative hidden aspect-[1728/1720] w-full overflow-hidden md:block">
-        <div className="absolute" style={{ left: u(707), top: u(42) }}>
+        <div className="absolute" style={{ left: u(717), top: u(32) }}>
           <SiteNav />
         </div>
         <img

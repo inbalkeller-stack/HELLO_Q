@@ -22,3 +22,12 @@ body {
   color: var(--foreground);
   font-family: var(--font-serif);
 }
+
+/* Cursor: a point of stage light (src/components/StageLight.tsx) replaces the
+   system pointer on mouse devices */
+@media (hover: hover) and (pointer: fine) {
+  html.has-stage-light,
+  html.has-stage-light * {
+    cursor: none !important;
+  }
+}

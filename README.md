@@ -17,6 +17,7 @@ npm run build   # production build
 - `src/components/SpreadIcons.tsx` — the side instruments; they cycle through the three Figma spreads (frames - 1, - 6, - 7).
 - `src/app/{demo,support,careers,contact,sales}` — placeholder screens until their designs are ready.
 - `src/components/` — `SiteNav` (Contact · Careers · Sales), `SpreadIcons`, `ComingSoon`.
+- `src/components/StageLight.tsx` — the cursor: a point of gradient stage light that follows the mouse (mouse devices only; touch keeps the normal behaviour).
 - `public/icons/*.svg`, `public/brand/q-logo.svg`, `public/photo/music-stand.jpg` — assets exported from Figma.
 - Fonts (self-hosted via @fontsource): Brygada 1918, Roboto (nav), Doto ("Skip to Demo" on hover).
 

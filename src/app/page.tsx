@@ -5,7 +5,8 @@ import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
 import { IPadPrototype } from "@/components/IPadPrototype";
-import { LogoRow, logoRows } from "@/components/ClientsRows";
+import { LogoSwitcher } from "@/components/LogoSwitcher";
+import { PanelWheel } from "@/components/PanelWheel";
 
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
@@ -46,8 +47,8 @@ const panelBg = "#20060a";
 const CLIENTS_NOTE =
   "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
-const PANEL = { x: 142, w: 1444.69 };
-const HERO_H = 3639; // artboard height: down to the bottom of the wine panel (304 + 3335); the sections continue it below
+const PANEL = { x: 142, y: 304, w: 1444.69 };
+const HERO_H = 3639; // artboard height: down to the bottom of the wine panel (304 + 3335); the sections follow inside the panel
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -140,24 +141,23 @@ function Background() {
   );
 }
 
-/** The four sections the tabs scroll to. They continue the wine panel below the music stand.
- *  The last one is at least a screen tall so every tab can bring its section to the top. */
-function Sections() {
+/**
+ * The four sections the tabs scroll to, at the bottom of the red panel (inside its scroll area).
+ * Empty in Figma so far. The last one is at least a screen tall so every tab can bring its
+ * section to the top. `prefix` keeps the ids unique between the desktop and mobile layouts.
+ */
+function Sections({ prefix = "" }: { prefix?: string }) {
   return (
-    <div
-      className="relative mx-3 pb-16 md:mx-0 md:ml-[calc(var(--u)*142)] md:w-[calc(var(--u)*1444.69)] md:pb-[calc(var(--u)*200)]"
-      style={{ background: panelBg, color: panelText }}
-    >
+    <div className="pb-16 md:pb-[calc(var(--u)*200)]">
       {navItems.map((item, i) => (
         <section
           key={item.id}
+          id={`${prefix}${item.id}`}
+          aria-labelledby={`${prefix}${item.id}-title`}
           style={i === navItems.length - 1 ? { minHeight: "100svh" } : undefined}
-          id={item.id}
-          aria-labelledby={`${item.id}-title`}
-          className="scroll-mt-6 px-5 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*80)] md:py-[calc(var(--u)*80)] md:pl-[calc(var(--u)*292.4)] md:pr-[calc(var(--u)*150)]"
+          className="scroll-mt-4 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*40)]"
         >
-          {/* The panel is still empty here in Figma: the title is for screen readers only */}
-          <h2 id={`${item.id}-title`} className="sr-only">
+          <h2 id={`${prefix}${item.id}-title`} className="sr-only">
             {item.label}
           </h2>
         </section>
@@ -172,8 +172,10 @@ export default function Home() {
       <RevealOnView />
       <Background />
 
-      {/* Desktop: top part of the NEW Q3 artboard */}
-      <main className="relative hidden w-full md:block" style={{ aspectRatio: `1728 / ${HERO_H}` }}>
+      <PanelWheel />
+
+      {/* Desktop: a fixed frame (video, Q, tabs stay put); only the red panel scrolls */}
+      <main className="fixed inset-0 hidden overflow-hidden md:block">
         <QMarkDraw
           start={T.logo}
           reveal="head"
@@ -187,12 +189,19 @@ export default function Home() {
           <SiteNav />
         </div>
 
-        {/* The panel (continues below in <Sections/>) */}
-        <div
-          className="absolute"
-          style={{ left: u(PANEL.x), top: u(304), width: u(PANEL.w), bottom: 0, background: panelBg }}
-        />
         <h1 className="sr-only">Q, play perfect. The new sheet system for tablets and iPads.</h1>
+
+        {/* The red panel: the only part that scrolls. Inside it, the content keeps its NEW Q3
+            artboard coordinates (the inner layer is shifted back by the panel's position). */}
+        <div
+          data-reveal-root
+          tabIndex={0}
+          aria-label="Q"
+          className="q-panel-scroll absolute overflow-y-auto overflow-x-hidden outline-none"
+          style={{ left: u(PANEL.x), top: u(PANEL.y), width: u(PANEL.w), bottom: 0, background: panelBg }}
+        >
+          <div className="relative" style={{ height: u(HERO_H - PANEL.y) }}>
+            <div className="absolute" style={{ left: u(-PANEL.x), top: u(-PANEL.y), width: u(1728), height: u(HERO_H) }}>
 
         {lineUp.map(([file, label, x, y, w, h], i) => (
           <span key={i} data-reveal="icons" className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
@@ -268,8 +277,8 @@ export default function Home() {
           <RiseText lines={editCopy} start={T.ipadText + 200} />
         </p>
 
-        {/* Our Clients (Figma Frame 125) and the two logo rows (Frame 126 / 127):
-            each row's logos rise out of the ground together */}
+        {/* Our Clients (Figma Frame 125) and one centered logo slot that switches between the
+            two rows (Frame 126 / 127); each row's logos rise and sink together */}
         <h2
           data-reveal="clients"
           className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
@@ -277,23 +286,31 @@ export default function Home() {
         >
           <RiseText lines={clientsCopy} start={T.clients} />
         </h2>
-        <LogoRow row={logoRows[0]} group="logos-1" unit="var(--u)" delay={150} className="absolute" style={{ left: u(412), top: u(3320) }} />
-        <LogoRow row={logoRows[1]} group="logos-2" unit="var(--u)" delay={150} className="absolute" style={{ left: u(493), top: u(3484) }} />
-        <p className="absolute leading-snug opacity-60" style={{ left: u(412), top: u(3602), width: u(905), fontSize: u(13), color: panelText }}>
+        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(PANEL.x), top: u(3320), width: u(PANEL.w) }} />
+        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3470), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
           {CLIENTS_NOTE}
         </p>
+            </div>
+          </div>
+          <Sections />
+        </div>
       </main>
 
-      {/* Mobile */}
-      <main className="relative md:hidden">
-        <div className="relative flex items-start justify-between px-4 pt-6">
+      {/* Mobile: the same fixed frame; header on top, the red panel scrolls below it */}
+      <main className="fixed inset-0 flex flex-col overflow-hidden md:hidden">
+        <div className="relative flex shrink-0 items-start justify-between px-4 pt-5">
           <div className="flex items-start gap-2">
-            <QMarkDraw start={T.logo} reveal="head" className="h-auto w-14 shrink-0" />
-            <QueMark className="pt-2 text-xs" />
+            <QMarkDraw start={T.logo} reveal="head" className="h-auto w-12 shrink-0" />
+            <QueMark className="pt-1 text-xs" />
           </div>
         </div>
-        <SiteNav className="relative mt-4 px-2" />
-        <div className="relative mx-3 mt-6 flex flex-col gap-8 px-5 pt-8" style={{ background: panelBg, color: panelText }}>
+        <SiteNav prefix="m-" className="relative mt-2 shrink-0 px-2" />
+        <div
+          data-reveal-root
+          className="q-panel-scroll relative mx-3 mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+          style={{ background: panelBg, color: panelText }}
+        >
+        <div className="flex flex-col gap-8 px-5 pt-8">
           <div className="-mx-5 flex items-end gap-4 overflow-x-auto px-5 pb-2">
             {lineUp.map(([file, label, , , w, h], i) => (
               <span key={i} data-reveal="icons" className="q-ground shrink-0" style={{ width: w * 0.7, height: h * 0.7 }}>
@@ -334,13 +351,12 @@ export default function Home() {
           <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium italic leading-[1.15]">
             <RiseText lines={clientsCopy} start={150} />
           </h2>
-          <LogoRow row={logoRows[0]} group="m-logos-1" unit="0.32px" delay={100} />
-          <LogoRow row={logoRows[1]} group="m-logos-2" unit="0.32px" delay={100} className="pl-6" />
-          <p className="pb-8 text-xs leading-snug opacity-60">{CLIENTS_NOTE}</p>
+          <LogoSwitcher group="m-logos" unit="0.3px" />
+          <p className="text-xs leading-snug opacity-60">{CLIENTS_NOTE}</p>
+        </div>
+          <Sections prefix="m-" />
         </div>
       </main>
-
-      <Sections />
     </>
   );
 }

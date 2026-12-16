@@ -122,3 +122,11 @@ body {
 /* The tabs scroll smoothly to their sections on the same page */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Logo slot: only the active row is up; the other row waits below the ground */
+.q-logo-layer:not(.is-active) .q-from-ground { transform: translateY(110%); }
+
+/* The red panel scrolls inside the fixed frame; its own scrollbar is hidden */
+.q-panel-scroll { scrollbar-width: none; scroll-behavior: smooth; overscroll-behavior: contain; }
+.q-panel-scroll::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .q-panel-scroll { scroll-behavior: auto; } }

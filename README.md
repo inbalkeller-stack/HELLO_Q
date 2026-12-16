@@ -13,13 +13,14 @@ npm run build   # production build
 
 ## Structure
 
-The whole site is one page. The tabs (Contact, Our team, Careers, Sales) scroll to their sections on it.
+The whole site is one page in a fixed frame: the video, the Q and the tabs never move; only the red panel scrolls. The tabs (Contact, Our team, Careers, Sales) scroll the panel to their sections.
 
 - `src/app/page.tsx` — the page (Figma frame "NEW Q3"): fixed orchestra video in the background (`public/video/orchestra.mp4`, the screen recording cropped and blurred like the Figma frame, looping), a wine panel running down the page with the instrument line-up, "Hello! We are your Que!", the music stand with its two callouts, and below them the four sections. On desktop the top part keeps its artboard positions, scaled by `--u` (1 design px = 100vw / 1728). Mobile stacks the same content.
 - Animations (`RevealOnView` + `data-reveal` groups, `globals.css`): each group plays when it scrolls into view and in reverse when it leaves. Scrolling down, things rise from the ground and lines draw in; scrolling up, they sink back, and groups coming in from the top drop in from above. They start once the page has loaded.
 - `src/components/QMarkDraw.tsx` — the Q mark, which draws itself on load.
 - `src/components/IPadPrototype.tsx` — a clean iPad with the live Q player prototype (https://inbalkeller-stack.github.io/Q/) running on its screen, rendered at 820 × 1180 and scaled to fit.
-- `src/components/ClientsRows.tsx` — the two rows of client logos (Figma Frame 126 / 127); each row rises out of the ground together. A note under them says Q is a concept and the orchestras are not affiliated.
+- `src/components/ClientsRows.tsx` + `LogoSwitcher.tsx` — the client logos (Figma Frame 126 / 127) in one centered slot that switches between the two rows; each row rises out of the ground together. A note under them says Q is a concept and the orchestras are not affiliated.
+- `src/components/PanelWheel.tsx` — the frame is fixed and only the red panel scrolls; this passes wheel scrolling over the frame to the panel.
 - `src/components/RiseText.tsx` — text whose words rise from the ground on load.
 - `src/components/FrameButton.tsx` + `SiteNav.tsx` — the tab buttons: on hover an open rectangle stroke builds around the label, edge by edge; a click scrolls to the section.
 - `src/components/SpreadIcons.tsx` — earlier landing version (side instruments cycling through spreads); not used on the page now.

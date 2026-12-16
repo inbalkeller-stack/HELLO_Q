@@ -3,33 +3,65 @@
 import { useEffect } from "react";
 
 /**
- * Starts each group of opening animations only when it scrolls into view.
- * Mark elements with data-reveal="<group>"; when any element of a group enters the viewport
- * (past the bottom 15%), every element of that group gets the class `q-in` and its
- * animations run (see globals.css). Groups already on screen at load start right away.
+ * Plays each group of animations when it comes on screen, and in reverse when it leaves.
+ * Mark elements with data-reveal="<group>". While any element of a group is in view, all of
+ * the group's elements get `q-in` (appear). When the whole group has left, `q-in` is removed
+ * (they leave), and `q-up` records whether it left through the top, so it leaves upward and
+ * next time comes back down from above ("upside down"); leaving through the bottom, it sinks
+ * back into the ground. See globals.css. Starts once the page (images, fonts) has loaded,
+ * so nothing plays before it can be seen.
  */
 export function RevealOnView() {
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("q-in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const group = (entry.target as HTMLElement).dataset.reveal;
-          document.querySelectorAll<HTMLElement>(`[data-reveal="${group}"]`).forEach((el) => {
-            el.classList.add("q-in");
-            io.unobserve(el);
-          });
-        }
-      },
-      { rootMargin: "0px 0px -15% 0px", threshold: 0 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    let io: IntersectionObserver | undefined;
+    let cancelled = false;
+
+    const start = () => {
+      if (cancelled || io) return;
+      const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+      const visible = new Map<string, Set<Element>>();
+      io = new IntersectionObserver(
+        (entries) => {
+          const changed = new Map<string, IntersectionObserverEntry>();
+          for (const e of entries) {
+            const g = (e.target as HTMLElement).dataset.reveal!;
+            const set = visible.get(g) ?? new Set<Element>();
+            visible.set(g, set);
+            if (e.isIntersecting) set.add(e.target);
+            else set.delete(e.target);
+            changed.set(g, e);
+          }
+          for (const [g, e] of changed) {
+            const members = document.querySelectorAll<HTMLElement>(`[data-reveal="${g}"]`);
+            if (visible.get(g)!.size > 0) {
+              members.forEach((m) => m.classList.add("q-in"));
+            } else {
+              const leftThroughTop = e.boundingClientRect.bottom <= (e.rootBounds?.top ?? 0) + 1;
+              members.forEach((m) => {
+                m.classList.toggle("q-up", leftThroughTop);
+                m.classList.remove("q-in");
+              });
+            }
+          }
+        },
+        { rootMargin: "0px 0px -10% 0px", threshold: 0 },
+      );
+      els.forEach((el) => {
+        if (el.getClientRects().length) io!.observe(el); // skip the layout that is hidden (desktop / mobile)
+      });
+    };
+
+    const whenLoaded = () => document.fonts.ready.then(start);
+    if (document.readyState === "complete") whenLoaded();
+    else window.addEventListener("load", whenLoaded, { once: true });
+    const fallback = window.setTimeout(start, 3500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallback);
+      window.removeEventListener("load", whenLoaded);
+      io?.disconnect();
+    };
   }, []);
   return null;
 }

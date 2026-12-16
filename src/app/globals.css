@@ -60,9 +60,17 @@ body {
   .q-frame-btn__frame > i { transition: none; }
 }
 
-/* ── Load animations for the copy beside the music stand ──────────────────────
-   Words rise from the ground (each word clipped at its baseline box), and the callout
-   lines are drawn from one end like the FrameButton stroke. */
+/* ── Reveal animations ───────────────────────────────────────────────────────────
+   Every animated element belongs to a group (data-reveal="…"). RevealOnView adds .q-in
+   while the group is on screen and removes it when the group leaves, so each animation
+   plays forward when it comes into view and in reverse when it leaves:
+   - scrolling down: words / icons / logos rise out of the ground, lines draw from their start;
+   - scrolling up (group leaves at the bottom): they sink back down / undraw;
+   - entering from the top (.q-up): they drop in from above and lines draw from the other end,
+     the "upside down" version; leaving at the top they go up and out.
+   Delays (--d) and line durations (--dur) are set inline; they apply when appearing.
+   Without JavaScript nothing is hidden (.q-js is set by a script in <head>). */
+
 .q-rise-word {
   display: inline-block;
   overflow: hidden;
@@ -70,76 +78,47 @@ body {
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
 }
-.q-rise-word > span {
-  display: inline-block;
-  animation: q-rise 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@keyframes q-rise {
-  from { transform: translateY(110%); }
-  to { transform: none; }
-}
-.q-draw-x { transform-origin: left center; animation: q-draw-x linear both; }
-.q-draw-y { transform-origin: center top; animation: q-draw-y linear both; }
-@keyframes q-draw-x { from { transform: scaleX(0); } to { transform: none; } }
-@keyframes q-draw-y { from { transform: scaleY(0); } to { transform: none; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .q-rise-word > span, .q-draw-x, .q-draw-y { animation: none; }
-}
-
-/* Q mark drawn on load: strokes build along their path, the tail wipes in */
-.q-stroke-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: q-stroke-draw linear forwards;
-}
-@keyframes q-stroke-draw { to { stroke-dashoffset: 0; } }
-.q-wipe-x {
-  clip-path: inset(0 100% 0 0);
-  animation: q-wipe-x ease-out forwards;
-}
-@keyframes q-wipe-x { to { clip-path: inset(0 0 0 0); } }
-
-/* Instruments rise out of the ground on load, left to right: each icon is clipped at
-   the bottom of its own box and slides up into it (like the words) */
+.q-rise-word > span { display: inline-block; }
 .q-ground { display: block; overflow: hidden; }
-.q-from-ground { animation: q-from-ground 750ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes q-from-ground {
-  from { transform: translateY(105%); }
-  to { transform: none; }
+.q-stroke-draw { stroke-dasharray: 1; }
+
+/* hidden state (before appearing / after leaving) */
+.q-js [data-reveal]:not(.q-in) :is(.q-rise-word > span, .q-from-ground) { transform: translateY(110%); }
+.q-js [data-reveal].q-up:not(.q-in) :is(.q-rise-word > span, .q-from-ground) { transform: translateY(-110%); }
+.q-js :is([data-reveal]:not(.q-in) .q-draw-x, .q-draw-x[data-reveal]:not(.q-in)) { transform: scaleX(0); }
+.q-js :is([data-reveal]:not(.q-in) .q-draw-y, .q-draw-y[data-reveal]:not(.q-in)) { transform: scaleY(0); }
+.q-js [data-reveal]:not(.q-in) .q-stroke-draw { stroke-dashoffset: 1; }
+.q-js [data-reveal].q-up:not(.q-in) .q-stroke-draw { stroke-dashoffset: -1; }
+.q-js [data-reveal]:not(.q-in) .q-wipe-x { clip-path: inset(0 100% 0 0); }
+.q-js [data-reveal].q-up:not(.q-in) .q-wipe-x { clip-path: inset(0 0 0 100%); }
+
+/* where lines grow from: their start, or the other end when entering from the top */
+.q-draw-x { transform-origin: left center; }
+.q-draw-x.q-rev { transform-origin: right center; }
+.q-draw-y { transform-origin: center top; }
+.q-draw-x.q-up { transform-origin: right center; }
+.q-draw-x.q-rev.q-up { transform-origin: left center; }
+.q-draw-y.q-up { transform-origin: center bottom; }
+
+/* leaving: quick, all together */
+.q-rise-word > span, .q-from-ground { transition: transform 420ms cubic-bezier(0.5, 0, 0.75, 0); }
+.q-draw-x, .q-draw-y { transition: transform 320ms linear; }
+.q-stroke-draw { transition: stroke-dashoffset 380ms linear; }
+.q-wipe-x { transition: clip-path 300ms ease-in; }
+
+/* appearing: staggered, as in the opening */
+[data-reveal].q-in :is(.q-rise-word > span) { transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+[data-reveal].q-in .q-from-ground { transition: transform 750ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
+:is([data-reveal].q-in .q-draw-x, [data-reveal].q-in .q-draw-y, .q-draw-x[data-reveal].q-in, .q-draw-y[data-reveal].q-in) {
+  transition: transform var(--dur, 400ms) linear var(--d, 0ms);
 }
+[data-reveal].q-in .q-stroke-draw { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur, 600ms) linear var(--d, 0ms); }
+[data-reveal].q-in .q-wipe-x { transition: clip-path var(--dur, 380ms) ease-out var(--d, 0ms); }
 
 @media (prefers-reduced-motion: reduce) {
-  .q-stroke-draw { animation: none; stroke-dashoffset: 0; }
-  .q-wipe-x { animation: none; clip-path: none; }
-  .q-from-ground { animation: none; }
-}
-
-/* Hold every opening animation until the page (images, fonts) has loaded, so nothing
-   finishes before it is visible. Without JavaScript the animations simply run. */
-.q-js:not(.q-ready) :is(.q-rise-word > span, .q-draw-x, .q-draw-y, .q-stroke-draw, .q-wipe-x, .q-from-ground) {
-  animation-play-state: paused;
+  .q-rise-word > span, .q-from-ground, .q-draw-x, .q-draw-y, .q-stroke-draw, .q-wipe-x { transition: none !important; }
 }
 
 /* The tabs scroll smoothly to their sections on the same page */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-/* Each animation group waits until it is scrolled into view (RevealOnView adds .q-in) */
-.q-js [data-reveal]:not(.q-in) :is(.q-rise-word > span, .q-draw-x, .q-draw-y, .q-stroke-draw, .q-wipe-x, .q-from-ground),
-.q-js [data-reveal]:not(.q-in):is(.q-draw-x, .q-draw-y) {
-  animation-play-state: paused;
-}
-
-/* Lines drawn from their right end (toward the left) */
-.q-draw-x-rev { transform-origin: right center; animation: q-draw-x linear both; }
-.q-js [data-reveal]:not(.q-in).q-draw-x-rev,
-.q-js:not(.q-ready) .q-draw-x-rev { animation-play-state: paused; }
-
-/* Clients logo ticker: endless slide to the left */
-.q-ticker__track { animation: q-ticker 32s linear infinite; }
-@keyframes q-ticker { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .q-draw-x-rev { animation: none; }
-  .q-ticker__track { animation: none; }
-}

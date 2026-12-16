@@ -16,11 +16,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        {/* Opening animations wait until images and fonts have loaded (see globals.css, .q-js) */}
+        {/* Marks that JavaScript runs, so animated elements start hidden (see globals.css, RevealOnView) */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('q-js');addEventListener('load',function(){document.fonts.ready.then(function(){document.documentElement.classList.add('q-ready')})});setTimeout(function(){document.documentElement.classList.add('q-ready')},4000);",
+              "document.documentElement.classList.add('q-js')",
           }}
         />
       </head>

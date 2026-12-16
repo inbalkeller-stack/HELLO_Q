@@ -5,13 +5,13 @@ import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
 import { IPadPrototype } from "@/components/IPadPrototype";
-import { ClientsTicker } from "@/components/ClientsTicker";
+import { LogoRow, logoRows } from "@/components/ClientsRows";
 
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
  * A fixed orchestra video background; a dark wine panel runs down the page holding the line-up of
  * instruments, "Hello! We are your Que!", the music stand with its two callouts, lines running down
- * to an iPad that runs the live Q player prototype, "Our Clients" with a logo ticker, and below
+ * to an iPad that runs the live Q player prototype, "Our Clients" with two rows of logos, and below
  * them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
  * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
  * Mobile: the same content stacked.
@@ -63,8 +63,8 @@ function Rule({ x, y, w = 0, h = 0, delay, dur, reveal, rev = false }: { x: numb
     <span
       aria-hidden
       data-reveal={reveal}
-      className={`absolute ${horizontal ? (rev ? "q-draw-x-rev" : "q-draw-x") : "q-draw-y"}`}
-      style={{ ...box, background: panelText, animationDelay: `${delay}ms`, animationDuration: `${dur}ms` }}
+      className={`absolute ${horizontal ? `q-draw-x${rev ? " q-rev" : ""}` : "q-draw-y"}`}
+      style={{ ...box, background: panelText, "--d": `${delay}ms`, "--dur": `${dur}ms` } as React.CSSProperties}
     />
   );
 }
@@ -107,7 +107,7 @@ const T = {
   rightDown: 2000, // the long line from the right text down toward the iPad
   // group "ipad": short lines into the iPad, then its two texts
   ipadText: 300,
-  // group "clients": "Our Clients" rises (the ticker runs continuously)
+  // group "clients": "Our Clients" rises; then each logo row rises as one (groups "logos-1", "logos-2")
   clients: 150,
 };
 
@@ -128,7 +128,7 @@ function Background() {
   return (
     <video
       src={asset("/video/orchestra.mp4")}
-      poster={asset("/video/orchestra-poster.jpg")}
+      poster={asset("/video/orchestra-poster.webp")}
       autoPlay
       muted
       loop
@@ -202,7 +202,7 @@ export default function Home() {
               width={Math.ceil(w)}
               height={Math.ceil(h)}
               className="q-from-ground block size-full max-w-none"
-              style={{ animationDelay: `${T.icons + T.iconStep * i}ms` }}
+              style={{ "--d": `${T.icons + T.iconStep * i}ms` } as React.CSSProperties}
             />
           </span>
         ))}
@@ -216,7 +216,7 @@ export default function Home() {
         </p>
 
         <img
-          src={asset("/photo/music-stand-tablet.png")}
+          src={asset("/photo/music-stand-tablet.webp")}
           alt="A music stand holding a tablet that shows sheet music"
           width={539}
           height={808}
@@ -268,16 +268,18 @@ export default function Home() {
           <RiseText lines={editCopy} start={T.ipadText + 200} />
         </p>
 
-        {/* Our Clients + logo ticker (Figma Frame 126) */}
+        {/* Our Clients (Figma Frame 125) and the two logo rows (Frame 126 / 127):
+            each row's logos rise out of the ground together */}
         <h2
           data-reveal="clients"
           className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
-          style={{ left: u(434), top: u(3320), fontSize: u(26), color: panelText }}
+          style={{ left: u(447.5), top: u(3209), fontSize: u(26), color: panelText }}
         >
           <RiseText lines={clientsCopy} start={T.clients} />
         </h2>
-        <ClientsTicker unit="var(--u)" className="absolute" style={{ left: u(285), top: u(3451), width: u(1193), height: u(101) }} />
-        <p className="absolute leading-snug opacity-60" style={{ left: u(285), top: u(3578), width: u(1193), fontSize: u(13), color: panelText }}>
+        <LogoRow row={logoRows[0]} group="logos-1" unit="var(--u)" delay={150} className="absolute" style={{ left: u(412), top: u(3320) }} />
+        <LogoRow row={logoRows[1]} group="logos-2" unit="var(--u)" delay={150} className="absolute" style={{ left: u(493), top: u(3484) }} />
+        <p className="absolute leading-snug opacity-60" style={{ left: u(412), top: u(3602), width: u(905), fontSize: u(13), color: panelText }}>
           {CLIENTS_NOTE}
         </p>
       </main>
@@ -301,7 +303,7 @@ export default function Home() {
                   width={Math.ceil(w)}
                   height={Math.ceil(h)}
                   className="q-from-ground block size-full"
-                  style={{ animationDelay: `${T.icons + T.iconStep * i}ms` }}
+                  style={{ "--d": `${T.icons + T.iconStep * i}ms` } as React.CSSProperties}
                 />
               </span>
             ))}
@@ -313,7 +315,7 @@ export default function Home() {
             <RiseText lines={leftCopy} start={150} />
           </p>
           <img
-            src={asset("/photo/music-stand-tablet.png")}
+            src={asset("/photo/music-stand-tablet.webp")}
             alt="A music stand holding a tablet that shows sheet music"
             width={539}
             height={808}
@@ -332,7 +334,8 @@ export default function Home() {
           <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium italic leading-[1.15]">
             <RiseText lines={clientsCopy} start={150} />
           </h2>
-          <ClientsTicker unit="0.45px" className="-mx-5" />
+          <LogoRow row={logoRows[0]} group="m-logos-1" unit="0.32px" delay={100} />
+          <LogoRow row={logoRows[1]} group="m-logos-2" unit="0.32px" delay={100} className="pl-6" />
           <p className="pb-8 text-xs leading-snug opacity-60">{CLIENTS_NOTE}</p>
         </div>
       </main>

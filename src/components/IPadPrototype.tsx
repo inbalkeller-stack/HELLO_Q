@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/asset";
 
 /** The live Q player prototype shown on the iPad's screen. */
 export const PROTOTYPE_URL = "https://inbalkeller-stack.github.io/Q/?v=fe48b847";
@@ -17,13 +18,21 @@ const VIEW = { w: 820, h: 1180 };
 export function IPadPrototype({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   const screenRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const [load, setLoad] = useState(false); // start loading the prototype once the page itself has loaded
+  const [ready, setReady] = useState(false); // prototype loaded → fade it in over the placeholder
 
   useEffect(() => {
     const el = screenRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / VIEW.w));
     ro.observe(el);
-    return () => ro.disconnect();
+    const go = () => setLoad(true);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("load", go);
+    };
   }, []);
 
   return (
@@ -50,13 +59,22 @@ export function IPadPrototype({ className = "", style }: { className?: string; s
         className="absolute overflow-hidden bg-white"
         style={{ inset: "2.36% 3.32%", borderRadius: "4.6% / 3.2%" }}
       >
-        {scale > 0 && (
+        {/* instant placeholder: the prototype's first frame, so the screen is never blank */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={asset("/photo/prototype-first-frame.webp")}
+          alt=""
+          width={560}
+          height={806}
+          className="absolute inset-0 size-full object-cover"
+        />
+        {scale > 0 && load && (
           <iframe
             src={PROTOTYPE_URL}
             title="Q player prototype"
-            loading="lazy"
-            className="absolute left-0 top-0 origin-top-left border-0"
-            style={{ width: VIEW.w, height: VIEW.h, transform: `scale(${scale})` }}
+            onLoad={() => setReady(true)}
+            className="absolute left-0 top-0 origin-top-left border-0 bg-white transition-opacity duration-300"
+            style={{ width: VIEW.w, height: VIEW.h, transform: `scale(${scale})`, opacity: ready ? 1 : 0 }}
           />
         )}
       </div>

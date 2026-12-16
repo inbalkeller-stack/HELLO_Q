@@ -179,18 +179,20 @@ export default function Home() {
         <QMarkDraw
           start={T.logo}
           reveal="head"
-          className="absolute max-w-none"
+          className="q-frame-lift absolute max-w-none"
           style={{ left: u(131), top: u(207), width: u(81), height: u(86.65) }}
         />
-        <QueMark className="absolute" style={{ left: u(205), top: u(219), width: u(75), fontSize: u(14.78) }} />
+        <QueMark className="q-frame-lift absolute" style={{ left: u(205), top: u(219), width: u(75), fontSize: u(14.78) }} />
 
         {/* Figma "Frame 122": Contact, Our team, Careers, Sales — 38px tall row at (1156, 253) */}
-        <div className="absolute flex items-end" style={{ left: u(1156), top: u(253), height: u(38) }}>
+        <div className="q-frame-lift absolute flex items-end" style={{ left: u(1156), top: u(253), height: u(38) }}>
           <SiteNav />
         </div>
 
         <h1 className="sr-only">Q, play perfect. The new sheet system for tablets and iPads.</h1>
 
+        {/* Once the panel is scrolled, the frame (panel top, Q, tabs) lifts just enough for the
+            iPad to fit inside the panel; back at the top it returns (PanelWheel, globals.css). */}
         {/* The red panel: the only part that scrolls. Inside it, the content keeps its NEW Q3
             artboard coordinates (the inner layer is shifted back by the panel's position). */}
         <div
@@ -198,7 +200,7 @@ export default function Home() {
           tabIndex={0}
           aria-label="Q"
           className="q-panel-scroll absolute overflow-y-auto overflow-x-hidden outline-none"
-          style={{ left: u(PANEL.x), top: u(PANEL.y), width: u(PANEL.w), bottom: 0, background: panelBg }}
+          style={{ left: u(PANEL.x), top: `calc(${u(PANEL.y)} - var(--q-lift-now, 0px))`, width: u(PANEL.w), bottom: 0, background: panelBg }}
         >
           <div className="relative" style={{ height: u(HERO_H - PANEL.y) }}>
             <div className="absolute" style={{ left: u(-PANEL.x), top: u(-PANEL.y), width: u(1728), height: u(HERO_H) }}>

@@ -20,7 +20,7 @@ The whole site is one page in a fixed frame: the video, the Q and the tabs never
 - `src/components/QMarkDraw.tsx` — the Q mark, which draws itself on load.
 - `src/components/IPadPrototype.tsx` — a clean iPad with the live Q player prototype (https://inbalkeller-stack.github.io/Q/) running on its screen, rendered at 820 × 1180 and scaled to fit.
 - `src/components/ClientsRows.tsx` + `LogoSwitcher.tsx` — the client logos (Figma Frame 126 / 127) in one centered slot that switches between the two rows; each row rises out of the ground together. A note under them says Q is a concept and the orchestras are not affiliated.
-- `src/components/PanelWheel.tsx` — the frame is fixed and only the red panel scrolls; this passes wheel scrolling over the frame to the panel.
+- `src/components/PanelWheel.tsx` — the frame is fixed and only the red panel scrolls: passes wheel scrolling over the frame to the panel, and once the panel is scrolled lifts the frame (panel top, Q, tabs) just enough for the iPad to fit in the panel; back at the top it returns.
 - `src/components/RiseText.tsx` — text whose words rise from the ground on load.
 - `src/components/FrameButton.tsx` + `SiteNav.tsx` — the tab buttons: on hover an open rectangle stroke builds around the label, edge by edge; a click scrolls to the section.
 - `src/components/SpreadIcons.tsx` — earlier landing version (side instruments cycling through spreads); not used on the page now.

@@ -2,6 +2,7 @@
 import { DotoLink } from "@/components/DotoLink";
 import { asset } from "@/lib/asset";
 import { SiteNav } from "@/components/SiteNav";
+import { RiseText } from "@/components/RiseText";
 
 /**
  * Landing page — Figma file q-site, frame "NEW Q3" (1728 × 1868).
@@ -39,15 +40,33 @@ const lineUp: readonly (readonly [string, string, number, number, number, number
 const panelBg = "#20060a";
 const panelText = "#f0e6e6";
 
-/** Thin callout line, positioned by its centre line like the Figma vector. */
-function Rule({ x, y, w = 0, h = 0 }: { x: number; y: number; w?: number; h?: number }) {
+/**
+ * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
+ * from its start (left end, or top end) like the button frames: `delay` and `dur` in ms.
+ */
+function Rule({ x, y, w = 0, h = 0, delay, dur }: { x: number; y: number; w?: number; h?: number; delay: number; dur: number }) {
   const t = 2.09;
-  const box =
-    h === 0
-      ? { left: u(x), top: u(y - t / 2), width: u(w), height: u(t) }
-      : { left: u(x - t / 2), top: u(y), width: u(t), height: u(h) };
-  return <span aria-hidden className="absolute" style={{ ...box, background: panelText }} />;
+  const horizontal = h === 0;
+  const box = horizontal
+    ? { left: u(x), top: u(y - t / 2), width: u(w), height: u(t) }
+    : { left: u(x - t / 2), top: u(y), width: u(t), height: u(h) };
+  return (
+    <span
+      aria-hidden
+      className={`absolute ${horizontal ? "q-draw-x" : "q-draw-y"}`}
+      style={{ ...box, background: panelText, animationDelay: `${delay}ms`, animationDuration: `${dur}ms` }}
+    />
+  );
 }
+
+/*
+ * Load choreography beside the music stand: the left text rises word by word, its line is
+ * drawn toward the stand, then the right callout is drawn (out from the stand, then down)
+ * and the right text rises.
+ */
+const leftCopy = ["we are the future", "of music sheets."] as const;
+const rightCopy = ["we have the sound to sheet tech in real life.", "musicians dont need to count break bars anymore with Q."] as const;
+const T = { left: 300, leftLine: 1150, rightLineX: 1600, rightLineY: 1720, right: 2000 };
 
 function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
@@ -60,14 +79,6 @@ function QueMark({ className = "", style }: { className?: string; style?: React.
     </p>
   );
 }
-
-const Tagline = () => (
-  <>
-    we have the sound to sheet tech in real life.
-    <br />
-    musicians dont need to count break bars anymore with Q.
-  </>
-);
 
 export default function Home() {
   return (
@@ -126,21 +137,20 @@ export default function Home() {
           style={{ left: u(628), top: u(537), width: u(450.49), height: u(675.74) }}
         />
 
-        <div className="absolute" style={{ left: u(426), top: u(646), color: panelText }}>
-          <DotoLink href="/demo" className="whitespace-nowrap p-[calc(var(--u)*8.36)] text-[calc(var(--u)*21.737)]">
-            we are the future
-            <br />
-            of music sheets.
-          </DotoLink>
-        </div>
-        <Rule x={435} y={716.51} w={293} />
-        <Rule x={990} y={717} w={31} />
-        <Rule x={1021} y={716} h={159.31} />
+        <p
+          className="absolute whitespace-nowrap leading-normal"
+          style={{ left: u(426), top: u(646), padding: u(8.36), fontSize: u(21.737), color: panelText }}
+        >
+          <RiseText lines={leftCopy} start={T.left} />
+        </p>
+        <Rule x={435} y={716.51} w={293} delay={T.leftLine} dur={420} />
+        <Rule x={990} y={717} w={31} delay={T.rightLineX} dur={120} />
+        <Rule x={1021} y={716} h={159.31} delay={T.rightLineY} dur={300} />
         <p
           className="absolute leading-normal"
           style={{ left: u(1030), top: u(855), width: u(460.66), fontSize: u(21.737), color: panelText }}
         >
-          <Tagline />
+          <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
 
         <div className="absolute" style={{ left: u(186.31), top: u(977.02), color: panelText }}>
@@ -181,9 +191,9 @@ export default function Home() {
               />
             ))}
           </div>
-          <DotoLink href="/demo" className="self-start text-xl">
-            we are the future of music sheets.
-          </DotoLink>
+          <p className="text-xl leading-normal">
+            <RiseText lines={leftCopy} start={T.left} />
+          </p>
           <img
             src={asset("/photo/music-stand-tablet.png")}
             alt="A music stand holding a tablet that shows sheet music"
@@ -192,7 +202,7 @@ export default function Home() {
             className="mx-auto h-auto w-4/5 max-w-sm"
           />
           <p className="text-lg leading-normal">
-            <Tagline />
+            <RiseText lines={rightCopy} start={900} step={60} />
           </p>
           <DotoLink href="/demo" className="self-start text-xl">
             Skip to Demo

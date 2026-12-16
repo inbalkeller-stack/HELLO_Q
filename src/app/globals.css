@@ -68,3 +68,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .q-frame-btn__frame > i { transition: none; }
 }
+
+/* ── Load animations for the copy beside the music stand ──────────────────────
+   Words rise from the ground (each word clipped at its baseline box), and the callout
+   lines are drawn from one end like the FrameButton stroke. */
+.q-rise-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.q-rise-word > span {
+  display: inline-block;
+  animation: q-rise 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes q-rise {
+  from { transform: translateY(110%); }
+  to { transform: none; }
+}
+.q-draw-x { transform-origin: left center; animation: q-draw-x linear both; }
+.q-draw-y { transform-origin: center top; animation: q-draw-y linear both; }
+@keyframes q-draw-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes q-draw-y { from { transform: scaleY(0); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .q-rise-word > span, .q-draw-x, .q-draw-y { animation: none; }
+}

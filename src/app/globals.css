@@ -120,3 +120,7 @@ body {
 .q-js:not(.q-ready) :is(.q-rise-word > span, .q-draw-x, .q-draw-y, .q-stroke-draw, .q-wipe-x, .q-from-ground) {
   animation-play-state: paused;
 }
+
+/* The tabs scroll smoothly to their sections on the same page */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

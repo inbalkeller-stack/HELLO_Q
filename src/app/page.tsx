@@ -1,16 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
-import { DotoLink } from "@/components/DotoLink";
 import { asset } from "@/lib/asset";
-import { SiteNav } from "@/components/SiteNav";
+import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 
 /**
- * Landing page — Figma file q-site, frame "NEW Q3" (1728 × 1868).
- * A blurred orchestra hall fills the background; a dark wine panel holds the line-up of
- * instruments, the music stand with the tablet and the copy. The Q mark, "Que, play perfect."
- * and the Contact / Careers / Sales buttons sit above the panel.
- * Desktop (md+): every element keeps its artboard position, scaled by --u (1 design px = 100vw / 1728).
+ * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
+ * A fixed orchestra-hall background; a dark wine panel runs down the page holding the line-up of
+ * instruments, "Hello! We are your Que!", the music stand with the tablet and its two callouts,
+ * and below them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
+ * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
  * Mobile: the same content stacked.
  */
 
@@ -40,6 +39,8 @@ const lineUp: readonly (readonly [string, string, number, number, number, number
 
 const panelBg = "#20060a";
 const panelText = "#f0e6e6";
+const PANEL = { x: 142, w: 1444.69 };
+const HERO_H = 1640; // artboard height of the top part; the sections continue the panel below
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -61,24 +62,27 @@ function Rule({ x, y, w = 0, h = 0, delay, dur }: { x: number; y: number; w?: nu
 }
 
 /*
- * Load choreography: the Q mark draws itself and "Que, play perfect." rises; the instruments
- * appear left to right; then beside the music stand the left text rises word by word, its line
- * is drawn toward the stand, the right callout is drawn (out from the stand, then down) and the
- * right text rises.
+ * Load choreography: the Q mark draws itself and "Que, play perfect." rises; the instruments rise
+ * out of the ground left to right; "Hello! We are your Que!" rises; then beside the music stand the
+ * left text rises word by word and its line is drawn toward the stand; the right callout is drawn
+ * (out from the stand, down, then along) and the right text rises.
  */
 const queCopy = ["Que,", "play", "perfect."] as const;
-const leftCopy = ["we are the future", "of music sheets."] as const;
-const rightCopy = ["we have the sound to sheet tech in real life.", "musicians dont need to count break bars anymore with Q."] as const;
+const helloCopy = ["Hello! We are your Que!"] as const;
+const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
+const rightCopy = ["The New tech. connecting", "all players together in one live system"] as const;
 const T = {
-  logo: 150, // Q mark draws itself
-  que: qMarkEnd(150) - 100, // then "Que, play perfect." rises
-  icons: 500, // instruments rise out of the ground left to right, 70ms apart
+  logo: 150,
+  que: qMarkEnd(150) - 100,
+  icons: 500,
   iconStep: 70,
-  left: 1500,
-  leftLine: 2350,
-  rightLineX: 2800,
-  rightLineY: 2920,
-  right: 3200,
+  hello: 1450,
+  left: 2000,
+  leftLine: 2650,
+  rightLineX: 3100,
+  rightLineY: 3220,
+  rightLineUnder: 3470,
+  right: 3750,
 };
 
 function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
@@ -89,19 +93,54 @@ function QueMark({ className = "", style }: { className?: string; style?: React.
   );
 }
 
+function Background() {
+  return (
+    <img
+      src={asset("/photo/orchestra-hall.jpg")}
+      alt=""
+      width={1195}
+      height={1292}
+      className="fixed inset-0 h-svh w-screen max-w-none object-cover object-top"
+    />
+  );
+}
+
+/** The four sections the tabs scroll to. They continue the wine panel below the music stand.
+ *  The last one is at least a screen tall so every tab can bring its section to the top. */
+function Sections() {
+  return (
+    <div
+      className="relative mx-3 pb-16 md:mx-0 md:ml-[calc(var(--u)*142)] md:w-[calc(var(--u)*1444.69)] md:pb-[calc(var(--u)*200)]"
+      style={{ background: panelBg, color: panelText }}
+    >
+      {navItems.map((item, i) => (
+        <section
+          key={item.id}
+          style={i === navItems.length - 1 ? { minHeight: "100svh" } : undefined}
+          id={item.id}
+          aria-labelledby={`${item.id}-title`}
+          className="scroll-mt-6 px-5 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*80)] md:py-[calc(var(--u)*80)] md:pl-[calc(var(--u)*292.4)] md:pr-[calc(var(--u)*150)]"
+        >
+          <h2
+            id={`${item.id}-title`}
+            className="text-2xl font-medium italic leading-normal md:text-[calc(var(--u)*26)]"
+          >
+            {item.label}
+          </h2>
+          <span aria-hidden className="mt-4 block h-[2px] w-40 md:mt-[calc(var(--u)*16)] md:h-[calc(var(--u)*2.09)] md:w-[calc(var(--u)*293)]" style={{ background: panelText }} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <>
-      {/* Desktop artboard */}
-      <main className="relative hidden aspect-[1728/1868] w-full overflow-hidden bg-black md:block">
-        <img
-          src={asset("/photo/orchestra-hall.jpg")}
-          alt=""
-          width={1195}
-          height={1292}
-          className="fixed inset-0 h-svh w-screen max-w-none object-cover object-top"
-        />
+      <Background />
 
+      {/* Desktop: top part of the NEW Q3 artboard */}
+      <main className="relative hidden w-full md:block" style={{ aspectRatio: `1728 / ${HERO_H}` }}>
         <QMarkDraw
           start={T.logo}
           className="absolute max-w-none"
@@ -109,18 +148,17 @@ export default function Home() {
         />
         <QueMark className="absolute" style={{ left: u(205), top: u(219), width: u(75), fontSize: u(14.78) }} />
 
-        {/* Figma "Frame 122": the three button components, 38px tall row at (1241, 260) */}
-        <div className="absolute flex items-end" style={{ left: u(1241), top: u(260), height: u(38) }}>
+        {/* Figma "Frame 122": Contact, Our team, Careers, Sales — 38px tall row at (1156, 253) */}
+        <div className="absolute flex items-end" style={{ left: u(1156), top: u(253), height: u(38) }}>
           <SiteNav />
         </div>
 
-        {/* The panel; it runs past the bottom of the frame */}
-        <section
+        {/* The panel (continues below in <Sections/>) */}
+        <div
           className="absolute"
-          style={{ left: u(142), top: u(304), width: u(1444.69), bottom: 0, background: panelBg }}
-        >
-          <h1 className="sr-only">Q is the future of the orchestras. We are the future of music sheets.</h1>
-        </section>
+          style={{ left: u(PANEL.x), top: u(304), width: u(PANEL.w), bottom: 0, background: panelBg }}
+        />
+        <h1 className="sr-only">Q, play perfect. The new sheet system for tablets and iPads.</h1>
 
         {lineUp.map(([file, label, x, y, w, h], i) => (
           <span key={i} className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
@@ -135,56 +173,51 @@ export default function Home() {
           </span>
         ))}
 
+        <p
+          className="absolute whitespace-nowrap font-medium italic leading-normal"
+          style={{ left: u(434.4), top: u(524.4), fontSize: u(26), color: panelText }}
+        >
+          <RiseText lines={helloCopy} start={T.hello} step={110} />
+        </p>
+
         <img
           src={asset("/photo/music-stand-tablet.png")}
           alt="A music stand holding a tablet that shows sheet music"
           width={539}
           height={808}
           className="absolute max-w-none"
-          style={{ left: u(628), top: u(537), width: u(450.49), height: u(675.74) }}
+          style={{ left: u(628), top: u(814), width: u(450.49), height: u(675.74) }}
         />
 
         <p
           className="absolute whitespace-nowrap leading-normal"
-          style={{ left: u(426), top: u(646), padding: u(8.36), fontSize: u(21.737), color: panelText }}
+          style={{ left: u(434.4), top: u(980.4), fontSize: u(21.737), color: panelText }}
         >
           <RiseText lines={leftCopy} start={T.left} />
         </p>
-        <Rule x={435} y={716.51} w={293} delay={T.leftLine} dur={420} />
-        <Rule x={990} y={717} w={31} delay={T.rightLineX} dur={120} />
-        <Rule x={1021} y={716} h={159.31} delay={T.rightLineY} dur={300} />
+        <Rule x={435} y={1039.5} w={293} delay={T.leftLine} dur={420} />
+
+        <Rule x={990} y={989} w={31} delay={T.rightLineX} dur={120} />
+        <Rule x={1021} y={988} h={132} delay={T.rightLineY} dur={250} />
+        <Rule x={1020} y={1121} w={274} delay={T.rightLineUnder} dur={300} />
         <p
-          className="absolute leading-normal"
-          style={{ left: u(1030), top: u(855), width: u(460.66), fontSize: u(21.737), color: panelText }}
+          className="absolute leading-normal tracking-[-0.02em]"
+          style={{ left: u(1021), top: u(1132), width: u(273), fontSize: u(21.737), color: panelText }}
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
-
-        <div className="absolute" style={{ left: u(186.31), top: u(977.02), color: panelText }}>
-          <DotoLink href="/demo" className="p-[calc(var(--u)*8.36)] text-[calc(var(--u)*21.737)]">
-            Skip to Demo
-          </DotoLink>
-        </div>
       </main>
 
       {/* Mobile */}
-      <main className="relative min-h-svh overflow-hidden bg-black md:hidden">
-        <img
-          src={asset("/photo/orchestra-hall.jpg")}
-          alt=""
-          width={1195}
-          height={1292}
-          className="fixed inset-0 h-svh w-screen object-cover object-top"
-        />
+      <main className="relative md:hidden">
         <div className="relative flex items-start justify-between px-4 pt-6">
           <div className="flex items-start gap-2">
-            <QMarkDraw start={T.logo} className="h-auto w-14" />
+            <QMarkDraw start={T.logo} className="h-auto w-14 shrink-0" />
             <QueMark className="pt-2 text-xs" />
           </div>
-          <SiteNav />
         </div>
-        <section className="relative mx-3 mt-10 flex flex-col gap-8 px-5 py-8" style={{ background: panelBg, color: panelText }}>
-          <h1 className="sr-only">Q is the future of the orchestras. We are the future of music sheets.</h1>
+        <SiteNav className="relative mt-4 px-2" />
+        <div className="relative mx-3 mt-6 flex flex-col gap-8 px-5 pt-8" style={{ background: panelBg, color: panelText }}>
           <div className="-mx-5 flex items-end gap-4 overflow-x-auto px-5 pb-2">
             {lineUp.map(([file, label, , , w, h], i) => (
               <span key={i} className="q-ground shrink-0" style={{ width: w * 0.7, height: h * 0.7 }}>
@@ -199,8 +232,11 @@ export default function Home() {
               </span>
             ))}
           </div>
+          <p className="text-2xl font-medium italic leading-normal">
+            <RiseText lines={helloCopy} start={T.hello} step={110} />
+          </p>
           <p className="text-xl leading-normal">
-            <RiseText lines={leftCopy} start={T.left} />
+            <RiseText lines={leftCopy} start={1700} />
           </p>
           <img
             src={asset("/photo/music-stand-tablet.png")}
@@ -209,14 +245,13 @@ export default function Home() {
             height={808}
             className="mx-auto h-auto w-4/5 max-w-sm"
           />
-          <p className="text-lg leading-normal">
-            <RiseText lines={rightCopy} start={900} step={60} />
+          <p className="text-lg leading-normal tracking-[-0.02em]">
+            <RiseText lines={rightCopy} start={2200} step={60} />
           </p>
-          <DotoLink href="/demo" className="self-start text-xl">
-            Skip to Demo
-          </DotoLink>
-        </section>
+        </div>
       </main>
+
+      <Sections />
     </>
   );
 }

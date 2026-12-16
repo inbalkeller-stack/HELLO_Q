@@ -1,23 +1,25 @@
 import { FrameButton } from "@/components/FrameButton";
 
+/** The tabs. Each one scrolls to its section further down the same page. */
 export const navItems = [
-  { href: "/contact", label: "Contact" },
-  { href: "/careers", label: "Careers" },
-  { href: "/sales", label: "Sales" },
+  { id: "contact", label: "Contact" },
+  { id: "our-team", label: "Our team" },
+  { id: "careers", label: "Careers" },
+  { id: "sales", label: "Sales" },
 ] as const;
 
 /**
- * Top navigation: the Figma button components Contact (65:2529), Careers (65:2536) and
- * Sales (65:2541), as placed in NEW Q3 "Frame 122": Brygada 1918 Regular 17px, white,
- * 10px padding, 61px apart. On hover a frame is drawn around the label (see FrameButton).
+ * Top navigation: the Figma button components as placed in NEW Q3 "Frame 122":
+ * Contact, Our team, Careers, Sales — Brygada 1918 Regular 17px, white, 10px padding, 41px apart.
+ * On hover a frame is drawn around the label (see FrameButton); a click scrolls to the section.
  */
 export function SiteNav({ className = "" }: { className?: string }) {
   return (
     <nav aria-label="Main" className={className}>
-      <ul className="flex items-end gap-4 text-base md:gap-[calc(var(--u)*61)] md:text-[calc(var(--u)*17)]">
+      <ul className="flex items-end gap-1 text-base md:gap-[calc(var(--u)*41)] md:text-[calc(var(--u)*17)]">
         {navItems.map((item) => (
-          <li key={item.href}>
-            <FrameButton href={item.href} className="p-2 md:p-[calc(var(--u)*10)]">
+          <li key={item.id}>
+            <FrameButton href={`#${item.id}`} className="whitespace-nowrap p-2 md:p-[calc(var(--u)*10)]">
               {item.label}
             </FrameButton>
           </li>

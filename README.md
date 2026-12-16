@@ -13,14 +13,16 @@ npm run build   # production build
 
 ## Structure
 
-- `src/app/page.tsx` — landing page (Figma frame "NEW Q3"): orchestra hall in the background, wine panel with the instrument line-up, music stand and copy. On desktop every element keeps its artboard position, scaled by `--u` (1 design px = 100vw / 1728). Mobile stacks the same content.
+The whole site is one page. The tabs (Contact, Our team, Careers, Sales) scroll to their sections on it.
+
+- `src/app/page.tsx` — the page (Figma frame "NEW Q3"): fixed orchestra-hall background, a wine panel running down the page with the instrument line-up, "Hello! We are your Que!", the music stand with its two callouts, and below them the four sections. On desktop the top part keeps its artboard positions, scaled by `--u` (1 design px = 100vw / 1728). Mobile stacks the same content.
+- Opening animation: the Q mark draws itself, the words rise from the ground, the instruments rise left to right, the callout lines draw in. It waits until the page has loaded (`q-js` / `q-ready` in `layout.tsx` and `globals.css`).
 - `src/components/QMarkDraw.tsx` — the Q mark, which draws itself on load.
-- `src/components/FrameButton.tsx` — the Contact / Careers / Sales button components: on hover an open rectangle stroke builds around the label, edge by edge.
-- `src/components/SpreadIcons.tsx` — the side instruments; they cycle through the three Figma spreads (frames - 1, - 6, - 7).
-- `src/app/{demo,support,careers,contact,sales}` — placeholder screens until their designs are ready.
-- `src/components/` — `SiteNav` (Contact · Careers · Sales), `SpreadIcons`, `ComingSoon`.
-- `public/icons/*.svg`, `public/brand/q-logo.svg`, `public/photo/music-stand.jpg` — assets exported from Figma.
-- Fonts (self-hosted via @fontsource): Brygada 1918, Roboto (nav), Doto ("Skip to Demo" on hover).
+- `src/components/RiseText.tsx` — text whose words rise from the ground on load.
+- `src/components/FrameButton.tsx` + `SiteNav.tsx` — the tab buttons: on hover an open rectangle stroke builds around the label, edge by edge; a click scrolls to the section.
+- `src/components/SpreadIcons.tsx` — earlier landing version (side instruments cycling through spreads); not used on the page now.
+- `public/icons/*.svg`, `public/brand/*`, `public/photo/*` — assets exported from Figma. `music-stand-tablet.png` is the cleaned-up stand.
+- Fonts (self-hosted via @fontsource): Brygada 1918 (incl. Medium Italic), Roboto, Doto.
 
 ## Live site
 

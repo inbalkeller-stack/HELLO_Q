@@ -130,3 +130,16 @@ html { scroll-behavior: smooth; }
 .q-js [data-reveal]:not(.q-in):is(.q-draw-x, .q-draw-y) {
   animation-play-state: paused;
 }
+
+/* Lines drawn from their right end (toward the left) */
+.q-draw-x-rev { transform-origin: right center; animation: q-draw-x linear both; }
+.q-js [data-reveal]:not(.q-in).q-draw-x-rev,
+.q-js:not(.q-ready) .q-draw-x-rev { animation-play-state: paused; }
+
+/* Clients logo ticker: endless slide to the left */
+.q-ticker__track { animation: q-ticker 32s linear infinite; }
+@keyframes q-ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .q-draw-x-rev { animation: none; }
+  .q-ticker__track { animation: none; }
+}

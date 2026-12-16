@@ -4,12 +4,15 @@ import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
+import { IPadPrototype } from "@/components/IPadPrototype";
+import { ClientsTicker } from "@/components/ClientsTicker";
 
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
- * A fixed orchestra-hall background; a dark wine panel runs down the page holding the line-up of
- * instruments, "Hello! We are your Que!", the music stand with the tablet and its two callouts,
- * and below them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
+ * A fixed orchestra video background; a dark wine panel runs down the page holding the line-up of
+ * instruments, "Hello! We are your Que!", the music stand with its two callouts, lines running down
+ * to an iPad that runs the live Q player prototype, "Our Clients" with a logo ticker, and below
+ * them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
  * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
  * Mobile: the same content stacked.
  */
@@ -39,15 +42,18 @@ const lineUp: readonly (readonly [string, string, number, number, number, number
 ];
 
 const panelBg = "#20060a";
+/** Shown under the logos: Q is a concept brand, so the orchestras are not real clients. */
+const CLIENTS_NOTE =
+  "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
 const PANEL = { x: 142, w: 1444.69 };
-const HERO_H = 1640; // artboard height of the top part; the sections continue the panel below
+const HERO_H = 3639; // artboard height: down to the bottom of the wine panel (304 + 3335); the sections continue it below
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
  * from its start (left end, or top end) like the button frames: `delay` and `dur` in ms.
  */
-function Rule({ x, y, w = 0, h = 0, delay, dur, reveal }: { x: number; y: number; w?: number; h?: number; delay: number; dur: number; reveal?: string }) {
+function Rule({ x, y, w = 0, h = 0, delay, dur, reveal, rev = false }: { x: number; y: number; w?: number; h?: number; delay: number; dur: number; reveal?: string; rev?: boolean }) {
   const t = 2.09;
   const horizontal = h === 0;
   const box = horizontal
@@ -57,7 +63,7 @@ function Rule({ x, y, w = 0, h = 0, delay, dur, reveal }: { x: number; y: number
     <span
       aria-hidden
       data-reveal={reveal}
-      className={`absolute ${horizontal ? "q-draw-x" : "q-draw-y"}`}
+      className={`absolute ${horizontal ? (rev ? "q-draw-x-rev" : "q-draw-x") : "q-draw-y"}`}
       style={{ ...box, background: panelText, animationDelay: `${delay}ms`, animationDuration: `${dur}ms` }}
     />
   );
@@ -78,6 +84,9 @@ const rightCopy = ["The New tech. connecting", "\u00a0all players togerther in o
  * Each group starts when it scrolls into view (data-reveal + RevealOnView); the delays below are
  * counted from that moment. Groups already on screen when the page opens start right away.
  */
+const soundCopy = ["Sound to sheet tech,", "counting becomes easy"] as const;
+const editCopy = ["Edit easily & fast"] as const;
+const clientsCopy = ["Our Clients"] as const;
 const T = {
   // group "head"
   logo: 150,
@@ -94,6 +103,12 @@ const T = {
   rightLineY: 1420,
   rightLineUnder: 1670,
   right: 1950,
+  leftDown: 1300, // the long line from the left text down toward the iPad
+  rightDown: 2000, // the long line from the right text down toward the iPad
+  // group "ipad": short lines into the iPad, then its two texts
+  ipadText: 300,
+  // group "clients": "Our Clients" rises (the ticker runs continuously)
+  clients: 150,
 };
 
 function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
@@ -228,6 +243,43 @@ export default function Home() {
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
+
+        {/* Long connectors from the two texts down to the iPad (Figma Vector 116 / 115) */}
+        <Rule reveal="stand" x={437} y={1040} h={908.5} delay={T.leftDown} dur={1400} />
+        <Rule reveal="stand" x={1294.5} y={1122} h={757} delay={T.rightDown} dur={1200} />
+        <Rule reveal="ipad" x={437} y={1948.5} w={141.5} delay={0} dur={220} />
+        <Rule reveal="ipad" rev x={1183.5} y={1879} w={111} delay={0} dur={200} />
+
+        {/* iPad with the live Q player prototype (replaces the mockup template "image 7") */}
+        <IPadPrototype className="absolute" style={{ left: u(577), top: u(1762), width: u(602) }} />
+
+        <p
+          data-reveal="ipad"
+          className="absolute whitespace-nowrap leading-[1.15] text-white"
+          style={{ left: u(265), top: u(1960), fontSize: u(26) }}
+        >
+          <RiseText lines={soundCopy} start={T.ipadText} />
+        </p>
+        <p
+          data-reveal="ipad"
+          className="absolute whitespace-nowrap leading-[1.15] text-white"
+          style={{ left: u(1239), top: u(1898), fontSize: u(26) }}
+        >
+          <RiseText lines={editCopy} start={T.ipadText + 200} />
+        </p>
+
+        {/* Our Clients + logo ticker (Figma Frame 126) */}
+        <h2
+          data-reveal="clients"
+          className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
+          style={{ left: u(434), top: u(3320), fontSize: u(26), color: panelText }}
+        >
+          <RiseText lines={clientsCopy} start={T.clients} />
+        </h2>
+        <ClientsTicker unit="var(--u)" className="absolute" style={{ left: u(285), top: u(3451), width: u(1193), height: u(101) }} />
+        <p className="absolute leading-snug opacity-60" style={{ left: u(285), top: u(3578), width: u(1193), fontSize: u(13), color: panelText }}>
+          {CLIENTS_NOTE}
+        </p>
       </main>
 
       {/* Mobile */}
@@ -270,6 +322,18 @@ export default function Home() {
           <p data-reveal="m-right" className="text-lg leading-[1.15] tracking-[-0.02em]">
             <RiseText lines={rightCopy} start={150} step={60} />
           </p>
+          <p data-reveal="m-sound" className="text-xl leading-[1.15] text-white">
+            <RiseText lines={soundCopy} start={150} />
+          </p>
+          <IPadPrototype className="mx-auto w-full max-w-sm" />
+          <p data-reveal="m-edit" className="text-xl leading-[1.15] text-white">
+            <RiseText lines={editCopy} start={150} />
+          </p>
+          <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium italic leading-[1.15]">
+            <RiseText lines={clientsCopy} start={150} />
+          </h2>
+          <ClientsTicker unit="0.45px" className="-mx-5" />
+          <p className="pb-8 text-xs leading-snug opacity-60">{CLIENTS_NOTE}</p>
         </div>
       </main>
 

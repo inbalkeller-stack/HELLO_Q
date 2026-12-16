@@ -7,7 +7,7 @@
 export const qMarkTiming = { frame: 700, side: 260, tail: 380 } as const;
 export const qMarkEnd = (start = 0) => start + qMarkTiming.frame + qMarkTiming.side + qMarkTiming.tail;
 
-export function QMarkDraw({ start = 0, className = "", style }: { start?: number; className?: string; style?: React.CSSProperties }) {
+export function QMarkDraw({ start = 0, className = "", style, reveal }: { start?: number; className?: string; style?: React.CSSProperties; reveal?: string }) {
   const { frame, side, tail } = qMarkTiming;
   return (
     <svg
@@ -17,6 +17,7 @@ export function QMarkDraw({ start = 0, className = "", style }: { start?: number
       role="img"
       aria-label="Q"
       className={className}
+      data-reveal={reveal}
       style={style}
     >
       {/* square: top-right → top → left side → bottom */}

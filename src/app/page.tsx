@@ -3,6 +3,7 @@ import { asset } from "@/lib/asset";
 import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
+import { RevealOnView } from "@/components/RevealOnView";
 
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
@@ -46,7 +47,7 @@ const HERO_H = 1640; // artboard height of the top part; the sections continue t
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
  * from its start (left end, or top end) like the button frames: `delay` and `dur` in ms.
  */
-function Rule({ x, y, w = 0, h = 0, delay, dur }: { x: number; y: number; w?: number; h?: number; delay: number; dur: number }) {
+function Rule({ x, y, w = 0, h = 0, delay, dur, reveal }: { x: number; y: number; w?: number; h?: number; delay: number; dur: number; reveal?: string }) {
   const t = 2.09;
   const horizontal = h === 0;
   const box = horizontal
@@ -55,6 +56,7 @@ function Rule({ x, y, w = 0, h = 0, delay, dur }: { x: number; y: number; w?: nu
   return (
     <span
       aria-hidden
+      data-reveal={reveal}
       className={`absolute ${horizontal ? "q-draw-x" : "q-draw-y"}`}
       style={{ ...box, background: panelText, animationDelay: `${delay}ms`, animationDuration: `${dur}ms` }}
     />
@@ -70,24 +72,33 @@ function Rule({ x, y, w = 0, h = 0, delay, dur }: { x: number; y: number; w?: nu
 const queCopy = ["Que,", "play", "perfect."] as const;
 const helloCopy = ["Hello! We are your Que!"] as const;
 const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
-const rightCopy = ["The New tech. connecting", "all players together in one live system"] as const;
+// exactly as in Figma (incl. the leading space before "all" and the spelling "togerther")
+const rightCopy = ["The New tech. connecting", "\u00a0all players togerther in one live system"] as const;
+/*
+ * Each group starts when it scrolls into view (data-reveal + RevealOnView); the delays below are
+ * counted from that moment. Groups already on screen when the page opens start right away.
+ */
 const T = {
+  // group "head"
   logo: 150,
   que: qMarkEnd(150) - 100,
+  // group "icons"
   icons: 500,
   iconStep: 70,
-  hello: 1450,
-  left: 2000,
-  leftLine: 2650,
-  rightLineX: 3100,
-  rightLineY: 3220,
-  rightLineUnder: 3470,
-  right: 3750,
+  // group "hello"
+  hello: 1200,
+  // group "stand"
+  left: 200,
+  leftLine: 850,
+  rightLineX: 1300,
+  rightLineY: 1420,
+  rightLineUnder: 1670,
+  right: 1950,
 };
 
 function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <p className={`leading-normal ${className}`} style={{ color: "#fff8f8", ...style }}>
+    <p data-reveal="head" className={`leading-[1.2] ${className}`} style={{ color: "#fff8f8", ...style }}>
       <RiseText lines={queCopy} start={T.que} step={120} />
     </p>
   );
@@ -130,13 +141,10 @@ function Sections() {
           aria-labelledby={`${item.id}-title`}
           className="scroll-mt-6 px-5 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*80)] md:py-[calc(var(--u)*80)] md:pl-[calc(var(--u)*292.4)] md:pr-[calc(var(--u)*150)]"
         >
-          <h2
-            id={`${item.id}-title`}
-            className="text-2xl font-medium italic leading-normal md:text-[calc(var(--u)*26)]"
-          >
+          {/* The panel is still empty here in Figma: the title is for screen readers only */}
+          <h2 id={`${item.id}-title`} className="sr-only">
             {item.label}
           </h2>
-          <span aria-hidden className="mt-4 block h-[2px] w-40 md:mt-[calc(var(--u)*16)] md:h-[calc(var(--u)*2.09)] md:w-[calc(var(--u)*293)]" style={{ background: panelText }} />
         </section>
       ))}
     </div>
@@ -146,12 +154,14 @@ function Sections() {
 export default function Home() {
   return (
     <>
+      <RevealOnView />
       <Background />
 
       {/* Desktop: top part of the NEW Q3 artboard */}
       <main className="relative hidden w-full md:block" style={{ aspectRatio: `1728 / ${HERO_H}` }}>
         <QMarkDraw
           start={T.logo}
+          reveal="head"
           className="absolute max-w-none"
           style={{ left: u(131), top: u(207), width: u(81), height: u(86.65) }}
         />
@@ -170,7 +180,7 @@ export default function Home() {
         <h1 className="sr-only">Q, play perfect. The new sheet system for tablets and iPads.</h1>
 
         {lineUp.map(([file, label, x, y, w, h], i) => (
-          <span key={i} className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
+          <span key={i} data-reveal="icons" className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
             <img
               src={asset(`/icons/${file}.svg`)}
               alt={label}
@@ -183,7 +193,8 @@ export default function Home() {
         ))}
 
         <p
-          className="absolute whitespace-nowrap font-medium italic leading-normal"
+          data-reveal="hello"
+          className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
           style={{ left: u(434.4), top: u(524.4), fontSize: u(26), color: panelText }}
         >
           <RiseText lines={helloCopy} start={T.hello} step={110} />
@@ -199,18 +210,20 @@ export default function Home() {
         />
 
         <p
-          className="absolute whitespace-nowrap leading-normal"
+          data-reveal="stand"
+          className="absolute whitespace-nowrap leading-[1.15]"
           style={{ left: u(434.4), top: u(980.4), fontSize: u(21.737), color: panelText }}
         >
           <RiseText lines={leftCopy} start={T.left} />
         </p>
-        <Rule x={435} y={1039.5} w={293} delay={T.leftLine} dur={420} />
+        <Rule reveal="stand" x={435} y={1039.5} w={293} delay={T.leftLine} dur={420} />
 
-        <Rule x={990} y={989} w={31} delay={T.rightLineX} dur={120} />
-        <Rule x={1021} y={988} h={132} delay={T.rightLineY} dur={250} />
-        <Rule x={1020} y={1121} w={274} delay={T.rightLineUnder} dur={300} />
+        <Rule reveal="stand" x={990} y={989} w={31} delay={T.rightLineX} dur={120} />
+        <Rule reveal="stand" x={1021} y={988} h={132} delay={T.rightLineY} dur={250} />
+        <Rule reveal="stand" x={1020} y={1121} w={274} delay={T.rightLineUnder} dur={300} />
         <p
-          className="absolute leading-normal tracking-[-0.02em]"
+          data-reveal="stand"
+          className="absolute leading-[1.15] tracking-[-0.02em]"
           style={{ left: u(1021), top: u(1132), width: u(273), fontSize: u(21.737), color: panelText }}
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
@@ -221,7 +234,7 @@ export default function Home() {
       <main className="relative md:hidden">
         <div className="relative flex items-start justify-between px-4 pt-6">
           <div className="flex items-start gap-2">
-            <QMarkDraw start={T.logo} className="h-auto w-14 shrink-0" />
+            <QMarkDraw start={T.logo} reveal="head" className="h-auto w-14 shrink-0" />
             <QueMark className="pt-2 text-xs" />
           </div>
         </div>
@@ -229,7 +242,7 @@ export default function Home() {
         <div className="relative mx-3 mt-6 flex flex-col gap-8 px-5 pt-8" style={{ background: panelBg, color: panelText }}>
           <div className="-mx-5 flex items-end gap-4 overflow-x-auto px-5 pb-2">
             {lineUp.map(([file, label, , , w, h], i) => (
-              <span key={i} className="q-ground shrink-0" style={{ width: w * 0.7, height: h * 0.7 }}>
+              <span key={i} data-reveal="icons" className="q-ground shrink-0" style={{ width: w * 0.7, height: h * 0.7 }}>
                 <img
                   src={asset(`/icons/${file}.svg`)}
                   alt={label}
@@ -241,11 +254,11 @@ export default function Home() {
               </span>
             ))}
           </div>
-          <p className="text-2xl font-medium italic leading-normal">
+          <p data-reveal="hello" className="text-2xl font-medium italic leading-[1.15]">
             <RiseText lines={helloCopy} start={T.hello} step={110} />
           </p>
-          <p className="text-xl leading-normal">
-            <RiseText lines={leftCopy} start={1700} />
+          <p data-reveal="m-left" className="text-xl leading-[1.15]">
+            <RiseText lines={leftCopy} start={150} />
           </p>
           <img
             src={asset("/photo/music-stand-tablet.png")}
@@ -254,8 +267,8 @@ export default function Home() {
             height={808}
             className="mx-auto h-auto w-4/5 max-w-sm"
           />
-          <p className="text-lg leading-normal tracking-[-0.02em]">
-            <RiseText lines={rightCopy} start={2200} step={60} />
+          <p data-reveal="m-right" className="text-lg leading-[1.15] tracking-[-0.02em]">
+            <RiseText lines={rightCopy} start={150} step={60} />
           </p>
         </div>
       </main>

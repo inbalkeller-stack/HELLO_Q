@@ -124,3 +124,9 @@ body {
 /* The tabs scroll smoothly to their sections on the same page */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Each animation group waits until it is scrolled into view (RevealOnView adds .q-in) */
+.q-js [data-reveal]:not(.q-in) :is(.q-rise-word > span, .q-draw-x, .q-draw-y, .q-stroke-draw, .q-wipe-x, .q-from-ground),
+.q-js [data-reveal]:not(.q-in):is(.q-draw-x, .q-draw-y) {
+  animation-play-state: paused;
+}

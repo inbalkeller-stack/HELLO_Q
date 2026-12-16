@@ -3,6 +3,7 @@ import { DotoLink } from "@/components/DotoLink";
 import { asset } from "@/lib/asset";
 import { SiteNav } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
+import { BackgroundVideo } from "@/components/BackgroundVideo";
 
 /**
  * Landing page — Figma file q-site, frame "NEW Q3" (1728 × 1868).
@@ -85,13 +86,7 @@ export default function Home() {
     <>
       {/* Desktop artboard */}
       <main className="relative hidden aspect-[1728/1868] w-full overflow-hidden bg-black md:block">
-        <img
-          src={asset("/photo/orchestra-hall.jpg")}
-          alt=""
-          width={1195}
-          height={1292}
-          className="absolute inset-0 size-full max-w-none object-cover"
-        />
+        <BackgroundVideo className="absolute inset-0 size-full max-w-none object-cover" />
 
         <img
           src={asset("/brand/q-mark.svg")}
@@ -162,13 +157,7 @@ export default function Home() {
 
       {/* Mobile */}
       <main className="relative min-h-svh overflow-hidden bg-black md:hidden">
-        <img
-          src={asset("/photo/orchestra-hall.jpg")}
-          alt=""
-          width={1195}
-          height={1292}
-          className="absolute inset-x-0 top-0 h-72 w-full object-cover"
-        />
+        <BackgroundVideo className="absolute inset-x-0 top-0 h-72 w-full object-cover" />
         <div className="relative flex items-start justify-between px-4 pt-6">
           <div className="flex items-start gap-2">
             <img src={asset("/brand/q-mark.svg")} alt="Q" width={81} height={87} className="h-auto w-14" />

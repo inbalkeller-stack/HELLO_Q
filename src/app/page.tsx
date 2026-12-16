@@ -4,7 +4,7 @@ import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
-import { IPadPrototype } from "@/components/IPadPrototype";
+import { IPadDemo } from "@/components/IPadDemo";
 import { LogoSwitcher } from "@/components/LogoSwitcher";
 import { PanelWheel } from "@/components/PanelWheel";
 
@@ -12,7 +12,7 @@ import { PanelWheel } from "@/components/PanelWheel";
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
  * A fixed orchestra video background; a dark wine panel runs down the page holding the line-up of
  * instruments, "Hello! We are your Que!", the music stand with its two callouts, lines running down
- * to an iPad that runs the live Q player prototype, "Our Clients" with two rows of logos, and below
+ * to an iPad playing a recording of the Q player prototype, "Our Clients" with two rows of logos, and below
  * them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
  * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
  * Mobile: the same content stacked.
@@ -262,8 +262,8 @@ export default function Home() {
         <Rule reveal="ipad" x={437} y={1948.5} w={141.5} delay={0} dur={220} />
         <Rule reveal="ipad" rev x={1183.5} y={1879} w={111} delay={0} dur={200} />
 
-        {/* iPad with the live Q player prototype (replaces the mockup template "image 7") */}
-        <IPadPrototype className="absolute" style={{ left: u(577), top: u(1762), width: u(602) }} />
+        {/* iPad playing the recorded Q player walkthrough (replaces the mockup template "image 7") */}
+        <IPadDemo className="absolute" style={{ left: u(577), top: u(1762), width: u(602) }} />
 
         <p
           data-reveal="ipad"
@@ -347,7 +347,7 @@ export default function Home() {
           <p data-reveal="m-sound" className="text-xl leading-[1.15] text-white">
             <RiseText lines={soundCopy} start={150} />
           </p>
-          <IPadPrototype className="mx-auto w-full max-w-sm" />
+          <IPadDemo className="mx-auto w-full max-w-sm" />
           <p data-reveal="m-edit" className="text-xl leading-[1.15] text-white">
             <RiseText lines={editCopy} start={150} />
           </p>

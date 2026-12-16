@@ -95,6 +95,7 @@ const T = {
   // group "icons"
   icons: 500,
   iconStep: 70,
+  iconsBack: 80, // scrolling back up to them: one after another in reverse order (right to left)
   // group "hello"
   hello: 1200,
   // group "stand"
@@ -213,7 +214,7 @@ export default function Home() {
               width={Math.ceil(w)}
               height={Math.ceil(h)}
               className="q-from-ground block size-full max-w-none"
-              style={{ "--d": `${T.icons + T.iconStep * i}ms` } as React.CSSProperties}
+              style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms` } as React.CSSProperties}
             />
           </span>
         ))}
@@ -322,7 +323,7 @@ export default function Home() {
                   width={Math.ceil(w)}
                   height={Math.ceil(h)}
                   className="q-from-ground block size-full"
-                  style={{ "--d": `${T.icons + T.iconStep * i}ms` } as React.CSSProperties}
+                  style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms` } as React.CSSProperties}
                 />
               </span>
             ))}

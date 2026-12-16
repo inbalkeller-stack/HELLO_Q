@@ -140,3 +140,7 @@ main .q-panel-scroll { transition: top 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) {
   .q-frame-lift, main .q-panel-scroll { transition: none; }
 }
+
+/* Groups coming back in from the top can use a reversed stagger (--dr): the instruments return
+   one after another from right to left when scrolling up */
+[data-reveal].q-in.q-up .q-from-ground { transition: transform 750ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--dr, var(--d, 0ms)); }

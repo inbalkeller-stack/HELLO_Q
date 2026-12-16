@@ -1,80 +1,203 @@
 /* eslint-disable @next/next/no-img-element */
 import { DotoLink } from "@/components/DotoLink";
 import { asset } from "@/lib/asset";
-import { SpreadIconsArtboard, SpreadIconsRow } from "@/components/SpreadIcons";
 import { SiteNav } from "@/components/SiteNav";
 
-/** "Skip to Demo" — Brygada at rest; on hover it switches to Doto (Figma 39:1240 → 39:1242). */
-function SkipToDemo({ className = "" }: { className?: string }) {
-  return (
-    <DotoLink href="/demo" className={className}>
-      Skip to Demo
-    </DotoLink>
-  );
-}
+/**
+ * Landing page — Figma file q-site, frame "NEW Q3" (1728 × 1868).
+ * A blurred orchestra hall fills the background; a dark wine panel holds the line-up of
+ * instruments, the music stand with the tablet and the copy. The Q mark, "Que, play perfect."
+ * and the Contact / Careers / Sales buttons sit above the panel.
+ * Desktop (md+): every element keeps its artboard position, scaled by --u (1 design px = 100vw / 1728).
+ * Mobile: the same content stacked.
+ */
 
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
-/**
- * Landing page — Figma file q-site, frame "MacBook Pro 16" - 1" (1728 wide, black).
- * Desktop (md+): every element keeps its artboard position, scaled by --u (1 design px = 100vw / 1728).
- * The side instruments change from spread to spread (frames - 1, - 6, - 7).
- * Mobile: the same content stacked.
- */
+/** Instruments along the top of the panel: [file, label, x, y, w, h] on the artboard. */
+const lineUp: readonly (readonly [string, string, number, number, number, number])[] = [
+  ["horn", "French horn", 163, 348, 56.91, 53.04],
+  ["oboe", "Oboe", 263, 346, 13.26, 54.14],
+  ["cello", "Cello", 323, 342, 57.51, 82.8],
+  ["baton", "Conductor's baton", 410, 346, 4.97, 73.76],
+  ["trumpet-q3-left", "Trumpet", 454, 347, 73.13, 73.45],
+  ["clarinet", "Clarinet", 550, 354, 17.13, 56.91],
+  ["trombone-q3", "Trombone", 604, 362, 108.96, 54.52],
+  ["flute-q3", "Flute", 728, 348, 49.1, 78.33],
+  ["bassoon", "Bassoon", 814, 356, 35.4, 61.33],
+  ["triangle", "Triangle", 914, 380, 41.99, 28.73],
+  ["horn", "French horn", 1021, 371, 56.91, 53.04],
+  ["saxophone-q3", "Saxophone", 1110, 367, 52.49, 65.75],
+  ["oboe", "Oboe", 1199, 369, 13.26, 54.14],
+  ["cello", "Cello", 1240, 360, 57.51, 82.8],
+  ["baton", "Conductor's baton", 1312, 362, 4.97, 74.22],
+  ["trumpet-q3-right", "Trumpet", 1331.96, 361.36, 73.21, 72.74],
+  ["baritone", "Baritone", 1441, 358, 64.64, 83.98],
+  ["clarinet", "Clarinet", 1548, 369, 17.13, 56.91],
+];
+
+const panelBg = "#20060a";
+const panelText = "#f0e6e6";
+
+/** Thin callout line, positioned by its centre line like the Figma vector. */
+function Rule({ x, y, w = 0, h = 0 }: { x: number; y: number; w?: number; h?: number }) {
+  const t = 2.09;
+  const box =
+    h === 0
+      ? { left: u(x), top: u(y - t / 2), width: u(w), height: u(t) }
+      : { left: u(x - t / 2), top: u(y), width: u(t), height: u(h) };
+  return <span aria-hidden className="absolute" style={{ ...box, background: panelText }} />;
+}
+
+function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <p className={`leading-normal ${className}`} style={{ color: "#fff8f8", ...style }}>
+      Que,
+      <br />
+      play
+      <br />
+      perfect.
+    </p>
+  );
+}
+
+const Tagline = () => (
+  <>
+    we have the sound to sheet tech in real life.
+    <br />
+    musicians dont need to count break bars anymore with Q.
+  </>
+);
+
 export default function Home() {
   return (
     <>
       {/* Desktop artboard */}
-      <main className="relative hidden aspect-[1728/1720] w-full overflow-hidden md:block">
-        <div className="absolute" style={{ left: u(717), top: u(32) }}>
+      <main className="relative hidden aspect-[1728/1868] w-full overflow-hidden bg-black md:block">
+        <img
+          src={asset("/photo/orchestra-hall.jpg")}
+          alt=""
+          width={1195}
+          height={1292}
+          className="absolute inset-0 size-full max-w-none object-cover"
+        />
+
+        <img
+          src={asset("/brand/q-mark.svg")}
+          alt="Q"
+          width={81}
+          height={87}
+          className="absolute max-w-none"
+          style={{ left: u(131), top: u(207), width: u(81), height: u(86.65) }}
+        />
+        <QueMark className="absolute" style={{ left: u(205), top: u(219), width: u(75), fontSize: u(14.78) }} />
+
+        {/* Figma "Frame 122": the three button components, 38px tall row at (1241, 260) */}
+        <div className="absolute flex items-end" style={{ left: u(1241), top: u(260), height: u(38) }}>
           <SiteNav />
         </div>
-        <img
-          src={asset("/brand/q-logo.svg")}
-          alt="Q"
-          width={392}
-          height={419}
-          className="absolute max-w-none"
-          style={{ left: u(668), top: u(195), width: u(392), height: u(419) }}
-        />
-        <h1
-          className="absolute font-normal leading-normal"
-          style={{ left: u(598), top: u(656), width: u(533), fontSize: u(36) }}
+
+        {/* The panel; it runs past the bottom of the frame */}
+        <section
+          className="absolute"
+          style={{ left: u(142), top: u(304), width: u(1444.69), bottom: 0, background: panelBg }}
         >
-          <span className="sr-only">Q </span>is the future of the orchestras.
-        </h1>
-        <div className="absolute" style={{ left: u(289), top: u(830) }}>
-          <SkipToDemo className="p-[calc(var(--u)*10)] text-[calc(var(--u)*26)]" />
-        </div>
+          <h1 className="sr-only">Q is the future of the orchestras. We are the future of music sheets.</h1>
+        </section>
+
+        {lineUp.map(([file, label, x, y, w, h], i) => (
+          <img
+            key={i}
+            src={asset(`/icons/${file}.svg`)}
+            alt={label}
+            width={Math.ceil(w)}
+            height={Math.ceil(h)}
+            className="absolute max-w-none"
+            style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}
+          />
+        ))}
+
         <img
-          src={asset("/photo/music-stand.jpg")}
-          alt="A music stand holding an iPad that shows a Q score"
-          width={1024}
-          height={1536}
-          className="absolute max-w-none object-cover"
-          style={{ left: u(598), top: u(830), width: u(539), height: u(808) }}
+          src={asset("/photo/music-stand-tablet.png")}
+          alt="A music stand holding a tablet that shows sheet music"
+          width={539}
+          height={808}
+          className="absolute max-w-none"
+          style={{ left: u(628), top: u(537), width: u(450.49), height: u(675.74) }}
         />
-        <SpreadIconsArtboard />
+
+        <div className="absolute" style={{ left: u(426), top: u(646), color: panelText }}>
+          <DotoLink href="/demo" className="whitespace-nowrap p-[calc(var(--u)*8.36)] text-[calc(var(--u)*21.737)]">
+            we are the future
+            <br />
+            of music sheets.
+          </DotoLink>
+        </div>
+        <Rule x={435} y={716.51} w={293} />
+        <Rule x={990} y={717} w={31} />
+        <Rule x={1021} y={716} h={159.31} />
+        <p
+          className="absolute leading-normal"
+          style={{ left: u(1030), top: u(855), width: u(460.66), fontSize: u(21.737), color: panelText }}
+        >
+          <Tagline />
+        </p>
+
+        <div className="absolute" style={{ left: u(186.31), top: u(977.02), color: panelText }}>
+          <DotoLink href="/demo" className="p-[calc(var(--u)*8.36)] text-[calc(var(--u)*21.737)]">
+            Skip to Demo
+          </DotoLink>
+        </div>
       </main>
 
       {/* Mobile */}
-      <main className="flex min-h-svh flex-col items-center gap-10 px-6 py-6 md:hidden">
-        <SiteNav />
-        <img src={asset("/brand/q-logo.svg")} alt="Q" width={392} height={419} className="mt-4 h-auto w-48" />
-        <h1 className="text-center text-2xl leading-snug font-normal">
-          <span className="sr-only">Q </span>is the future of the orchestras.
-        </h1>
-        <SkipToDemo className="text-xl" />
-        <div className="w-full">
-          <SpreadIconsRow />
-        </div>
+      <main className="relative min-h-svh overflow-hidden bg-black md:hidden">
         <img
-          src={asset("/photo/music-stand.jpg")}
-          alt="A music stand holding an iPad that shows a Q score"
-          width={1024}
-          height={1536}
-          className="h-auto w-full max-w-sm"
+          src={asset("/photo/orchestra-hall.jpg")}
+          alt=""
+          width={1195}
+          height={1292}
+          className="absolute inset-x-0 top-0 h-72 w-full object-cover"
         />
+        <div className="relative flex items-start justify-between px-4 pt-6">
+          <div className="flex items-start gap-2">
+            <img src={asset("/brand/q-mark.svg")} alt="Q" width={81} height={87} className="h-auto w-14" />
+            <QueMark className="pt-2 text-xs" />
+          </div>
+          <SiteNav />
+        </div>
+        <section className="relative mx-3 mt-10 flex flex-col gap-8 px-5 py-8" style={{ background: panelBg, color: panelText }}>
+          <h1 className="sr-only">Q is the future of the orchestras. We are the future of music sheets.</h1>
+          <div className="-mx-5 flex items-end gap-4 overflow-x-auto px-5 pb-2">
+            {lineUp.map(([file, label, , , w, h], i) => (
+              <img
+                key={i}
+                src={asset(`/icons/${file}.svg`)}
+                alt={label}
+                width={Math.ceil(w)}
+                height={Math.ceil(h)}
+                className="shrink-0"
+                style={{ width: w * 0.7, height: h * 0.7 }}
+              />
+            ))}
+          </div>
+          <DotoLink href="/demo" className="self-start text-xl">
+            we are the future of music sheets.
+          </DotoLink>
+          <img
+            src={asset("/photo/music-stand-tablet.png")}
+            alt="A music stand holding a tablet that shows sheet music"
+            width={539}
+            height={808}
+            className="mx-auto h-auto w-4/5 max-w-sm"
+          />
+          <p className="text-lg leading-normal">
+            <Tagline />
+          </p>
+          <DotoLink href="/demo" className="self-start text-xl">
+            Skip to Demo
+          </DotoLink>
+        </section>
       </main>
     </>
   );

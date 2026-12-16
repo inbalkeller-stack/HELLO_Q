@@ -1,4 +1,4 @@
-import { DotoLink } from "@/components/DotoLink";
+import { FrameButton } from "@/components/FrameButton";
 
 export const navItems = [
   { href: "/contact", label: "Contact" },
@@ -7,19 +7,19 @@ export const navItems = [
 ] as const;
 
 /**
- * Top navigation — the Figma components Contact (39:1213), Careers (39:1218) and Sales (39:1222),
- * as placed in "Frame 116": Brygada 1918 Regular 17px, white, 10px padding, 46px apart;
- * on hover each one turns to Doto.
+ * Top navigation: the Figma button components Contact (65:2529), Careers (65:2536) and
+ * Sales (65:2541), as placed in NEW Q3 "Frame 122": Brygada 1918 Regular 17px, white,
+ * 10px padding, 61px apart. On hover a frame is drawn around the label (see FrameButton).
  */
 export function SiteNav({ className = "" }: { className?: string }) {
   return (
     <nav aria-label="Main" className={className}>
-      <ul className="flex items-start gap-6 text-lg md:gap-[calc(var(--u)*46)] md:text-[calc(var(--u)*17)]">
+      <ul className="flex items-end gap-4 text-base md:gap-[calc(var(--u)*61)] md:text-[calc(var(--u)*17)]">
         {navItems.map((item) => (
           <li key={item.href}>
-            <DotoLink href={item.href} className="p-2 md:p-[calc(var(--u)*10)]">
+            <FrameButton href={item.href} className="p-2 md:p-[calc(var(--u)*10)]">
               {item.label}
-            </DotoLink>
+            </FrameButton>
           </li>
         ))}
       </ul>

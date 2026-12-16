@@ -31,3 +31,40 @@ body {
     cursor: none !important;
   }
 }
+
+/* ── FrameButton (Figma 65:2529 / 65:2536 / 65:2541) ─────────────────────────
+   Hover draws an open rectangle around the label, one edge after another.
+   Offsets are in em so the frame scales with the label (from the 17px component:
+   3px left, 2.5px right, 2.5px below; the bottom stops 13px short of the right edge
+   and the right edge stops 2.5px above the bottom, leaving the corner open). */
+.q-frame-btn__label {
+  position: relative;
+  display: inline-block;
+}
+.q-frame-btn__frame {
+  position: absolute;
+  inset: -0.03em -0.15em -0.15em -0.18em;
+  pointer-events: none;
+}
+.q-frame-btn__frame > i {
+  position: absolute;
+  background: currentColor;
+  transition: transform 110ms linear;
+}
+.q-frame-btn__b { left: 0; right: 0.76em; bottom: 0; height: 1px; transform: scaleX(0); transform-origin: right; transition-delay: 330ms !important; }
+.q-frame-btn__l { left: 0; top: 0; bottom: 0; width: 1px; transform: scaleY(0); transform-origin: bottom; transition-delay: 220ms !important; }
+.q-frame-btn__t { left: 0; right: 0; top: 0; height: 1px; transform: scaleX(0); transform-origin: left; transition-delay: 110ms !important; }
+.q-frame-btn__r { right: 0; top: 0; bottom: 0.15em; width: 1px; transform: scaleY(0); transform-origin: top; transition-delay: 0ms !important; }
+
+.q-frame-btn:hover .q-frame-btn__frame > i,
+.q-frame-btn:focus-visible .q-frame-btn__frame > i {
+  transform: none;
+}
+.q-frame-btn:hover .q-frame-btn__b, .q-frame-btn:focus-visible .q-frame-btn__b { transition-delay: 0ms !important; }
+.q-frame-btn:hover .q-frame-btn__l, .q-frame-btn:focus-visible .q-frame-btn__l { transition-delay: 110ms !important; }
+.q-frame-btn:hover .q-frame-btn__t, .q-frame-btn:focus-visible .q-frame-btn__t { transition-delay: 220ms !important; }
+.q-frame-btn:hover .q-frame-btn__r, .q-frame-btn:focus-visible .q-frame-btn__r { transition-delay: 330ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .q-frame-btn__frame > i { transition: none; }
+}

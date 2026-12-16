@@ -177,6 +177,8 @@ export default function Home() {
 
       {/* Desktop: a fixed frame (video, Q, tabs stay put); only the red panel scrolls */}
       <main className="fixed inset-0 hidden overflow-hidden md:block">
+        {/* the Figma frame, scaled to fit the screen and centred (see --u / --ox in globals.css) */}
+        <div className="absolute inset-y-0" style={{ left: "var(--ox)", width: u(1728) }}>
         <QMarkDraw
           start={T.logo}
           reveal="head"
@@ -296,6 +298,7 @@ export default function Home() {
             </div>
           </div>
           <Sections />
+        </div>
         </div>
       </main>
 

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /** iPad height plus breathing room above and below, in design px. */
-const FIT = 848 + 2 * 40;
+const FIT = 733 + 2 * 40;
 /** Panel top in Figma, and how far the frame may lift so the header (Q at y 207) stays on screen. */
 const PANEL_TOP = 304;
 const MAX_LIFT = 195;
@@ -36,7 +36,7 @@ export function PanelWheel() {
         root.style.setProperty("--lift", "0px");
         return;
       }
-      const u = window.innerWidth / 1728;
+      const u = Math.min(window.innerWidth / 1728, window.innerHeight / 1117); // same as --u in globals.css
       const need = PANEL_TOP * u - (window.innerHeight - FIT * u); // how much higher the panel must start
       const lift = Math.max(0, Math.min(MAX_LIFT * u, need));
       root.style.setProperty("--lift", `${Math.round(lift)}px`);

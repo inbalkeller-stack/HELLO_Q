@@ -4,8 +4,12 @@
 :root {
   --background: #000000;
   --foreground: #ffffff;
-  /* 1 design px on the 1728px-wide desktop artboard */
-  --u: calc(100vw / 1728);
+  /* 1 design px. The desktop frame is the Figma frame (1728 × 1117): it scales to fit the screen
+     by width or by height, whichever is reached first, so the whole composition shows on any laptop
+     (e.g. 13"/14" screens are shorter than the 16" frame). Below 768px wide, the mobile layout is used. */
+  --u: min(calc(100vw / 1728), calc(100svh / 1117));
+  /* left offset that centres the frame when it is height-limited */
+  --ox: calc((100vw - var(--u) * 1728) / 2);
 }
 
 @theme inline {

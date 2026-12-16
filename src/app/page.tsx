@@ -96,6 +96,7 @@ const T = {
   icons: 500,
   iconStep: 70,
   iconsBack: 80, // scrolling back up to them: one after another in reverse order (right to left)
+  iconOutStep: 45, // scrolling down past them: they go up one by one, left to right
   // group "hello"
   hello: 1200,
   // group "stand"
@@ -209,14 +210,14 @@ export default function Home() {
             <div className="absolute" style={{ left: u(-PANEL.x), top: u(-PANEL.y), width: u(1728), height: u(HERO_H) }}>
 
         {lineUp.map(([file, label, x, y, w, h], i) => (
-          <span key={i} data-reveal="icons" className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
+          <span key={i} data-reveal="icons" data-reveal-top="14%" className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
             <img
               src={asset(`/icons/${file}.svg`)}
               alt={label}
               width={Math.ceil(w)}
               height={Math.ceil(h)}
               className="q-from-ground block size-full max-w-none"
-              style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms` } as React.CSSProperties}
+              style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms`, "--dx": `${T.iconOutStep * i}ms` } as React.CSSProperties}
             />
           </span>
         ))}
@@ -326,7 +327,7 @@ export default function Home() {
                   width={Math.ceil(w)}
                   height={Math.ceil(h)}
                   className="q-from-ground block size-full"
-                  style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms` } as React.CSSProperties}
+                  style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms`, "--dx": `${T.iconOutStep * i}ms` } as React.CSSProperties}
                 />
               </span>
             ))}

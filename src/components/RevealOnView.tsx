@@ -37,7 +37,8 @@ export function RevealOnView() {
           if (visible.get(g)!.size > 0) {
             members.forEach((m) => m.classList.add("q-in"));
           } else {
-            const leftThroughTop = e.boundingClientRect.bottom <= (e.rootBounds?.top ?? 0) + 1;
+            // rootBounds is the panel minus any top inset, so "above it" means leaving through the top
+            const leftThroughTop = e.boundingClientRect.top < (e.rootBounds?.top ?? 0);
             members.forEach((m) => {
               m.classList.toggle("q-up", leftThroughTop);
               m.classList.remove("q-in");
@@ -47,19 +48,26 @@ export function RevealOnView() {
       };
       // Elements inside the scrolling red panel are watched against the panel; the fixed
       // header (Q mark, "Que, play perfect.") is always on screen, so it simply appears.
-      const byRoot = new Map<Element | null, HTMLElement[]>();
+      // Groups with data-reveal-top="<n>%" start leaving while still visible, once they reach the
+      // top n% of the panel, so their exit can be seen (e.g. the instruments going up one by one).
+      const byRoot = new Map<Element | null, Map<string, HTMLElement[]>>();
       for (const el of els) {
         const root = el.closest("[data-reveal-root]");
-        byRoot.set(root, [...(byRoot.get(root) ?? []), el]);
+        const top = el.dataset.revealTop ?? "0%";
+        const m = byRoot.get(root) ?? new Map<string, HTMLElement[]>();
+        m.set(top, [...(m.get(top) ?? []), el]);
+        byRoot.set(root, m);
       }
-      for (const [root, list] of byRoot) {
+      for (const [root, byTop] of byRoot) {
         if (!root) {
-          list.forEach((el) => el.classList.add("q-in"));
+          byTop.forEach((list) => list.forEach((el) => el.classList.add("q-in")));
           continue;
         }
-        const io = new IntersectionObserver(onEntries, { root, rootMargin: "0px 0px -10% 0px", threshold: 0 });
-        list.forEach((el) => io.observe(el));
-        observers.push(io);
+        for (const [top, list] of byTop) {
+          const io = new IntersectionObserver(onEntries, { root, rootMargin: `-${top} 0px -10% 0px`, threshold: 0 });
+          list.forEach((el) => io.observe(el));
+          observers.push(io);
+        }
       }
     };
 

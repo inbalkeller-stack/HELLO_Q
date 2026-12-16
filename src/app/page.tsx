@@ -93,13 +93,22 @@ function QueMark({ className = "", style }: { className?: string; style?: React.
   );
 }
 
+/**
+ * The orchestra screen recording behind everything (Figma "Screen Recording … 1" in NEW Q3):
+ * cropped like the frame, Figma's layer blur baked in, played start to end and looped, muted.
+ * It is fixed to the viewport, so the page scrolls over it.
+ */
 function Background() {
   return (
-    <img
-      src={asset("/photo/orchestra-hall.jpg")}
-      alt=""
-      width={1195}
-      height={1292}
+    <video
+      src={asset("/video/orchestra.mp4")}
+      poster={asset("/video/orchestra-poster.jpg")}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden
       className="fixed inset-0 h-svh w-screen max-w-none object-cover object-top"
     />
   );

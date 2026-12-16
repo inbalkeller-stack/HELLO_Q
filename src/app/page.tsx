@@ -3,7 +3,7 @@ import { DotoLink } from "@/components/DotoLink";
 import { asset } from "@/lib/asset";
 import { SiteNav } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
-import { BackgroundVideo } from "@/components/BackgroundVideo";
+import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 
 /**
  * Landing page — Figma file q-site, frame "NEW Q3" (1728 × 1868).
@@ -61,22 +61,30 @@ function Rule({ x, y, w = 0, h = 0, delay, dur }: { x: number; y: number; w?: nu
 }
 
 /*
- * Load choreography beside the music stand: the left text rises word by word, its line is
- * drawn toward the stand, then the right callout is drawn (out from the stand, then down)
- * and the right text rises.
+ * Load choreography: the Q mark draws itself and "Que, play perfect." rises; the instruments
+ * appear left to right; then beside the music stand the left text rises word by word, its line
+ * is drawn toward the stand, the right callout is drawn (out from the stand, then down) and the
+ * right text rises.
  */
+const queCopy = ["Que,", "play", "perfect."] as const;
 const leftCopy = ["we are the future", "of music sheets."] as const;
 const rightCopy = ["we have the sound to sheet tech in real life.", "musicians dont need to count break bars anymore with Q."] as const;
-const T = { left: 300, leftLine: 1150, rightLineX: 1600, rightLineY: 1720, right: 2000 };
+const T = {
+  logo: 150, // Q mark draws itself
+  que: qMarkEnd(150) - 100, // then "Que, play perfect." rises
+  icons: 500, // instruments appear left to right, 55ms apart
+  iconStep: 55,
+  left: 1500,
+  leftLine: 2350,
+  rightLineX: 2800,
+  rightLineY: 2920,
+  right: 3200,
+};
 
 function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <p className={`leading-normal ${className}`} style={{ color: "#fff8f8", ...style }}>
-      Que,
-      <br />
-      play
-      <br />
-      perfect.
+      <RiseText lines={queCopy} start={T.que} step={120} />
     </p>
   );
 }
@@ -86,13 +94,16 @@ export default function Home() {
     <>
       {/* Desktop artboard */}
       <main className="relative hidden aspect-[1728/1868] w-full overflow-hidden bg-black md:block">
-        <BackgroundVideo className="absolute inset-0 size-full max-w-none object-cover" />
-
         <img
-          src={asset("/brand/q-mark.svg")}
-          alt="Q"
-          width={81}
-          height={87}
+          src={asset("/photo/orchestra-hall.jpg")}
+          alt=""
+          width={1195}
+          height={1292}
+          className="absolute inset-0 size-full max-w-none object-cover"
+        />
+
+        <QMarkDraw
+          start={T.logo}
           className="absolute max-w-none"
           style={{ left: u(131), top: u(207), width: u(81), height: u(86.65) }}
         />
@@ -118,8 +129,8 @@ export default function Home() {
             alt={label}
             width={Math.ceil(w)}
             height={Math.ceil(h)}
-            className="absolute max-w-none"
-            style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}
+            className="q-pop-in absolute max-w-none"
+            style={{ left: u(x), top: u(y), width: u(w), height: u(h), animationDelay: `${T.icons + T.iconStep * i}ms` }}
           />
         ))}
 
@@ -157,10 +168,16 @@ export default function Home() {
 
       {/* Mobile */}
       <main className="relative min-h-svh overflow-hidden bg-black md:hidden">
-        <BackgroundVideo className="absolute inset-x-0 top-0 h-72 w-full object-cover" />
+        <img
+          src={asset("/photo/orchestra-hall.jpg")}
+          alt=""
+          width={1195}
+          height={1292}
+          className="absolute inset-x-0 top-0 h-72 w-full object-cover"
+        />
         <div className="relative flex items-start justify-between px-4 pt-6">
           <div className="flex items-start gap-2">
-            <img src={asset("/brand/q-mark.svg")} alt="Q" width={81} height={87} className="h-auto w-14" />
+            <QMarkDraw start={T.logo} className="h-auto w-14" />
             <QueMark className="pt-2 text-xs" />
           </div>
           <SiteNav />
@@ -175,8 +192,8 @@ export default function Home() {
                 alt={label}
                 width={Math.ceil(w)}
                 height={Math.ceil(h)}
-                className="shrink-0"
-                style={{ width: w * 0.7, height: h * 0.7 }}
+                className="q-pop-in shrink-0"
+                style={{ width: w * 0.7, height: h * 0.7, animationDelay: `${T.icons + T.iconStep * i}ms` }}
               />
             ))}
           </div>

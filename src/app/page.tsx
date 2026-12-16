@@ -72,8 +72,8 @@ const rightCopy = ["we have the sound to sheet tech in real life.", "musicians d
 const T = {
   logo: 150, // Q mark draws itself
   que: qMarkEnd(150) - 100, // then "Que, play perfect." rises
-  icons: 500, // instruments appear left to right, 55ms apart
-  iconStep: 55,
+  icons: 500, // instruments rise out of the ground left to right, 70ms apart
+  iconStep: 70,
   left: 1500,
   leftLine: 2350,
   rightLineX: 2800,
@@ -99,7 +99,7 @@ export default function Home() {
           alt=""
           width={1195}
           height={1292}
-          className="absolute inset-0 size-full max-w-none object-cover"
+          className="fixed inset-0 h-svh w-screen max-w-none object-cover object-top"
         />
 
         <QMarkDraw
@@ -123,15 +123,16 @@ export default function Home() {
         </section>
 
         {lineUp.map(([file, label, x, y, w, h], i) => (
-          <img
-            key={i}
-            src={asset(`/icons/${file}.svg`)}
-            alt={label}
-            width={Math.ceil(w)}
-            height={Math.ceil(h)}
-            className="q-pop-in absolute max-w-none"
-            style={{ left: u(x), top: u(y), width: u(w), height: u(h), animationDelay: `${T.icons + T.iconStep * i}ms` }}
-          />
+          <span key={i} className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
+            <img
+              src={asset(`/icons/${file}.svg`)}
+              alt={label}
+              width={Math.ceil(w)}
+              height={Math.ceil(h)}
+              className="q-from-ground block size-full max-w-none"
+              style={{ animationDelay: `${T.icons + T.iconStep * i}ms` }}
+            />
+          </span>
         ))}
 
         <img
@@ -173,7 +174,7 @@ export default function Home() {
           alt=""
           width={1195}
           height={1292}
-          className="absolute inset-x-0 top-0 h-72 w-full object-cover"
+          className="fixed inset-0 h-svh w-screen object-cover object-top"
         />
         <div className="relative flex items-start justify-between px-4 pt-6">
           <div className="flex items-start gap-2">
@@ -186,15 +187,16 @@ export default function Home() {
           <h1 className="sr-only">Q is the future of the orchestras. We are the future of music sheets.</h1>
           <div className="-mx-5 flex items-end gap-4 overflow-x-auto px-5 pb-2">
             {lineUp.map(([file, label, , , w, h], i) => (
-              <img
-                key={i}
-                src={asset(`/icons/${file}.svg`)}
-                alt={label}
-                width={Math.ceil(w)}
-                height={Math.ceil(h)}
-                className="q-pop-in shrink-0"
-                style={{ width: w * 0.7, height: h * 0.7, animationDelay: `${T.icons + T.iconStep * i}ms` }}
-              />
+              <span key={i} className="q-ground shrink-0" style={{ width: w * 0.7, height: h * 0.7 }}>
+                <img
+                  src={asset(`/icons/${file}.svg`)}
+                  alt={label}
+                  width={Math.ceil(w)}
+                  height={Math.ceil(h)}
+                  className="q-from-ground block size-full"
+                  style={{ animationDelay: `${T.icons + T.iconStep * i}ms` }}
+                />
+              </span>
             ))}
           </div>
           <p className="text-xl leading-normal">

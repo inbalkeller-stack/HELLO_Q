@@ -11,7 +11,7 @@ import { PanelWheel } from "@/components/PanelWheel";
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
  * A fixed orchestra video background; a dark wine panel runs down the page holding the line-up of
- * instruments, "Hello! We are your Que!", the music stand with its two callouts, lines running down
+ * instruments, "Hello! We are your Cue!", the music stand with its two callouts, lines running down
  * to an iPad playing a recording of the Q player prototype, "Our Clients" with two rows of logos, and below
  * them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
  * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
@@ -72,12 +72,12 @@ function Rule({ x, y, w = 0, h = 0, delay, dur, reveal, rev = false }: { x: numb
 
 /*
  * Load choreography: the Q mark draws itself and "Que, play perfect." rises; the instruments rise
- * out of the ground left to right; "Hello! We are your Que!" rises; then beside the music stand the
+ * out of the ground left to right; "Hello! We are your Cue!" rises; then beside the music stand the
  * left text rises word by word and its line is drawn toward the stand; the right callout is drawn
  * (out from the stand, down, then along) and the right text rises.
  */
 const queCopy = ["Que,", "play", "perfect."] as const;
-const helloCopy = ["Hello! We are your Que!"] as const;
+const helloCopy = ["Hello! We are your Cue!"] as const;
 const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
 // exactly as in Figma (incl. the leading space before "all" and the spelling "togerther")
 const rightCopy = ["The New tech. connecting", "\u00a0all players togerther in one live system"] as const;

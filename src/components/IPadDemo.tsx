@@ -109,7 +109,7 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
         className="absolute overflow-hidden bg-white"
         style={{
           inset: `${(BEZEL / BODY.h) * 100}% ${(BEZEL / BODY.w) * 100}%`,
-          borderRadius: `${(14 / SCREEN_W) * 100}% / ${(14 / SCREEN_H) * 100}%`, // small, so the top bar is not cut
+          borderRadius: `${(3 / SCREEN_W) * 100}% / ${(3 / SCREEN_H) * 100}%`, // nearly square, so nothing of the video (the X, the pencil) is cut
         }}
       >
         <video

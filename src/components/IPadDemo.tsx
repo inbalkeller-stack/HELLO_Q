@@ -18,9 +18,10 @@ export type Cue = { id: string; from: number; to?: number };
 
 /**
  * A clean space-black iPad (replacing the Figma mockup template "image 7") playing the recording of
- * the Q player (public/video/ipad-demo-4.mp4): the conductor's 1 2 3 4 count on the oboe part and
- * edit mode with the colour palette. The recording's empty band under the top bar and its edge
- * outline are taken out, so the music sits right under the bar as on the iPad.
+ * the Q player (public/video/ipad-demo-5.mp4): the conductor's 1 2 3 4 count on the oboe part and
+ * edit mode with the colour palette. The recording's empty band under the top bar is taken out, so
+ * the music sits right under the bar as on the iPad; the full frame is kept (the X and the bar's
+ * borders), and the recorder's dashed outline in the last seconds is patched from a clean frame.
  *
  * The screen has exactly the recording's proportions, so the video fills it edge to edge. Every
  * time the iPad comes into view (in the scrolling panel) the video starts from the beginning and
@@ -114,8 +115,8 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
       >
         <video
           ref={videoRef}
-          src={asset("/video/ipad-demo-4.mp4")}
-          poster={asset("/video/ipad-demo-4-poster.webp")}
+          src={asset("/video/ipad-demo-5.mp4")}
+          poster={asset("/video/ipad-demo-5-poster.webp")}
           muted
           loop
           playsInline

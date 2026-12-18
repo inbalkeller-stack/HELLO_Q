@@ -90,7 +90,7 @@ const rightCopy = ["The live orchestra sheet system"] as const;
 const soundCopy = ["Shows conductor\u2019s", "count, live on sheet"] as const;
 const editCopy = ["Edit easily"] as const;
 /*
- * The captions at the iPad follow its recording (public/video/ipad-demo-4.mp4): "Shows conductor’s
+ * The captions at the iPad follow its recording (public/video/ipad-demo-5.mp4): "Shows conductor’s
  * count…" from the moment the 1 2 3 4 count starts (the very start of the video), "Edit easily"
  * only while the video shows edit mode (the colour palette is open, 1.5 s – 13.1 s).
  */
@@ -280,7 +280,7 @@ export default function Home() {
         </div>
 
         <img
-          src={asset("/photo/music-stand-tablet.webp")}
+          src={asset("/photo/music-stand-tablet-2.webp")}
           alt="A music stand holding a tablet that shows sheet music"
           width={539}
           height={808}
@@ -399,7 +399,7 @@ export default function Home() {
             <RiseText lines={leftCopy} start={150} />
           </p>
           <img
-            src={asset("/photo/music-stand-tablet.webp")}
+            src={asset("/photo/music-stand-tablet-2.webp")}
             alt="A music stand holding a tablet that shows sheet music"
             width={539}
             height={808}

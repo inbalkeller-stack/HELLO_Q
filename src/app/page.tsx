@@ -89,17 +89,17 @@ const rightCopy = ["The New tech. connecting", "all players togerther in one liv
 const soundCopy = ["Sound to sheet tech,", "counting becomes easy"] as const;
 const editCopy = ["Edit mode"] as const;
 /*
- * The captions at the iPad follow its recording (public/video/ipad-demo-2.mp4): "Sound to sheet
- * tech…" from the moment the 1 2 3 4 count-in starts (the very start of the video), "Edit mode"
- * only while the video shows edit mode (the colour palette is open, 7.5 s – 42 s).
+ * The captions at the iPad follow its recording (public/video/ipad-demo-3.mp4, 2× speed): "Sound to
+ * sheet tech…" from the moment the 1 2 3 4 count-in starts (the very start of the video), "Edit
+ * mode" only while the video shows edit mode (the colour palette is open, 3.75 s – 21 s).
  */
 const ipadCues: Cue[] = [
   { id: "sound", from: 0 },
-  { id: "edit", from: 7.5, to: 42 },
+  { id: "edit", from: 3.75, to: 21 },
 ];
 const ipadCuesMobile: Cue[] = [
   { id: "m-sound", from: 0 },
-  { id: "m-edit", from: 7.5, to: 42 },
+  { id: "m-edit", from: 3.75, to: 21 },
 ];
 const clientsCopy = ["Our Clients"] as const;
 const T = {

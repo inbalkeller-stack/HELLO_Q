@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/asset";
 
-/** The recording is 900 × 1112; the iPad's screen takes exactly that shape (no white strip). */
-const VIDEO = { w: 900, h: 1112 };
+/** The recording is 900 × 1060; the iPad's screen takes exactly that shape (no white strip). */
+const VIDEO = { w: 900, h: 1060 };
 const BEZEL = 20; // design px
 const SCREEN_W = 562; // design px, as in the Figma mockup
-const SCREEN_H = (SCREEN_W * VIDEO.h) / VIDEO.w; // ≈ 694
-export const BODY = { w: SCREEN_W + 2 * BEZEL, h: SCREEN_H + 2 * BEZEL }; // ≈ 602 × 734
+const SCREEN_H = (SCREEN_W * VIDEO.h) / VIDEO.w; // ≈ 662
+export const BODY = { w: SCREEN_W + 2 * BEZEL, h: SCREEN_H + 2 * BEZEL }; // ≈ 602 × 702
 
 /**
  * Captions that follow the recording: every element with data-cue="<id>" is shown (class q-in,
@@ -18,8 +18,9 @@ export type Cue = { id: string; from: number; to?: number };
 
 /**
  * A clean space-black iPad (replacing the Figma mockup template "image 7") playing the recorded
- * walkthrough of the Q player (public/video/ipad-demo-2.mp4): the 1 2 3 4 count-in, edit mode with
- * the colour palette, then the library, where it stops.
+ * walkthrough of the Q player (public/video/ipad-demo-3.mp4, the screen recording at 2× speed with the
+ * empty band under the top bar taken out, so the music starts right under it as on the iPad): the
+ * 1 2 3 4 count-in, edit mode with the colour palette, then the library, where it stops.
  *
  * The screen has exactly the recording's proportions, so the video fills it edge to edge. Every
  * time the iPad comes into view (in the scrolling panel) the video starts from the beginning and
@@ -63,7 +64,7 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
           v.currentTime = 0;
           if (reduce) {
             // no motion: show the end state (the library) with every caption
-            v.currentTime = v.duration || 44.5;
+            v.currentTime = v.duration || 22.25;
             cues.forEach((c) => document.querySelectorAll<HTMLElement>(`[data-cue="${c.id}"]`).forEach((n) => n.classList.add("q-in")));
             return;
           }
@@ -108,13 +109,13 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
         className="absolute overflow-hidden bg-white"
         style={{
           inset: `${(BEZEL / BODY.h) * 100}% ${(BEZEL / BODY.w) * 100}%`,
-          borderRadius: `${(26 / SCREEN_W) * 100}% / ${(26 / SCREEN_H) * 100}%`,
+          borderRadius: `${(14 / SCREEN_W) * 100}% / ${(14 / SCREEN_H) * 100}%`, // small, so the top bar is not cut
         }}
       >
         <video
           ref={videoRef}
-          src={asset("/video/ipad-demo-2.mp4")}
-          poster={asset("/video/ipad-demo-2-poster.webp")}
+          src={asset("/video/ipad-demo-3.mp4")}
+          poster={asset("/video/ipad-demo-3-poster.webp")}
           muted
           playsInline
           preload="auto"

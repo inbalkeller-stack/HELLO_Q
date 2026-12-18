@@ -11,7 +11,7 @@ import { PanelWheel } from "@/components/PanelWheel";
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
  * A fixed orchestra video background; a dark wine panel runs down the page holding the line-up of
- * instruments, "Hi, We are your cue!", the music stand with its two callouts, lines running down
+ * instruments, "We are Q, your cue", the music stand with its two callouts, lines running down
  * to an iPad playing a recording of the Q player prototype, "Our Clients" with two rows of logos, and below
  * them the sections Contact / Our team / Careers / Download now that the tabs scroll to.
  * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
@@ -72,13 +72,15 @@ function Rule({ x, y, w = 0, h = 0, delay, dur, reveal, rev = false }: { x: numb
 
 /*
  * Load choreography: the Q mark draws itself and "Que, play perfect." rises; the instruments rise
- * out of the ground left to right; "Hi, We are your cue!" rises; then beside the music stand the
+ * out of the ground left to right; "We are Q, your cue" rises; then beside the music stand the
  * left text rises word by word and its line is drawn out from the stand, then down toward the
  * iPad; the right line is drawn out from the stand and down, and the right text rises. The two
  * captions at the iPad follow its video (see ipadCues).
  */
 const queCopy = ["Que,", "play", "perfect."] as const;
-const helloCopy = ["Hi, We are your cue!"] as const;
+// The heading (Figma: "We are" + the Q mark + a comma + "your cue" + two bars)
+const helloWeAre = ["We are"] as const;
+const helloYourCue = ["your cue"] as const;
 const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
 // exactly as in Figma (incl. the spelling "togerther"); wraps inside its 273px box
 const rightCopy = ["The New tech. connecting", "all players togerther in one live system"] as const;
@@ -111,8 +113,12 @@ const T = {
   iconStep: 70,
   iconsBack: 80, // scrolling back up to them: one after another in reverse order (right to left)
   iconOutStep: 45, // scrolling down past them: they go up one by one, left to right
-  // group "hello"
+  // group "hello": "We are" rises, the big Q draws itself, the comma rises, then "your cue" and the bars
   hello: 1200,
+  helloQ: 1400,
+  helloComma: qMarkEnd(1400) - 150,
+  helloCue: qMarkEnd(1400) - 50,
+  helloBars: qMarkEnd(1400) + 200,
   // group "stand"
   left: 200,
   leftLine: 850,
@@ -125,6 +131,29 @@ const T = {
   // group "clients": "Our Clients" rises; then each logo row rises as one (groups "logos-1", "logos-2")
   clients: 150,
 };
+
+/** The comma after the big Q in the heading (Figma "Frame 128", 109:1237), 31 × 55.7 */
+function HelloComma({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <span className={`q-ground block ${className}`} style={style}>
+      <svg viewBox="0 0 32 56" fill="none" aria-hidden className="q-from-ground block size-full" style={{ "--d": `${T.helloComma}ms` } as React.CSSProperties}>
+        <path
+          d="M12.2135 49.3601L18.6626 18.016C14.9839 19.7215 12.3043 20.5743 9.42038 19.3067C6.74079 18.1289 5.67355 14.0059 6.74083 11.8164C7.8081 9.62691 11.4797 8.07394 13.2963 9.1802C15.2492 10.3556 16.3105 11.3039 16.3105 16.1984C19.6032 12.7875 20.8425 9.76519 21.6373 6.33118L25.3255 7.76259L20.3818 28.125L16.3104 48.7783C14.9025 49.0088 14.2118 49.1987 12.2135 49.3831V49.3601Z"
+          fill="#F0E6E6"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/** The two white bars closing the heading (Figma "|" 113:1245 / 113:1246) */
+function HelloBars({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <span aria-hidden className={`q-rise-word font-semibold leading-[1.17] text-white ${className}`} style={style}>
+      <span style={{ "--d": `${T.helloBars}ms` } as React.CSSProperties}>|</span>
+    </span>
+  );
+}
 
 function QueMark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
@@ -234,13 +263,19 @@ export default function Home() {
           </span>
         ))}
 
-        <p
-          data-reveal="hello"
-          className="absolute whitespace-nowrap font-medium italic leading-[1.167]"
-          style={{ left: u(287), top: u(493), fontSize: u(130.26), color: panelText }}
-        >
-          <RiseText lines={helloCopy} start={T.hello} step={110} />
-        </p>
+        {/* Heading (Figma NEW Q3): "We are" · the Q mark · "," · "your cue" · "||" */}
+        <div data-reveal="hello" role="heading" aria-level={2} aria-label="We are Q, your cue" className="absolute inset-0">
+          <p aria-hidden className="absolute whitespace-nowrap font-medium leading-[1.167]" style={{ left: u(428), top: u(630), fontSize: u(84), color: panelText }}>
+            <RiseText lines={helloWeAre} start={T.hello} step={110} />
+          </p>
+          <QMarkDraw start={T.helloQ} className="absolute max-w-none" style={{ left: u(688), top: u(564), width: u(165.4), height: u(176.9) }} />
+          <HelloComma className="absolute" style={{ left: u(868), top: u(707), width: u(31), height: u(55.7) }} />
+          <p aria-hidden className="absolute whitespace-nowrap font-semibold leading-[1.167]" style={{ left: u(941), top: u(630), fontSize: u(84), color: panelText }}>
+            <RiseText lines={helloYourCue} start={T.helloCue} step={110} />
+          </p>
+          <HelloBars className="absolute" style={{ left: u(1286), top: u(622), fontSize: u(93.9) }} />
+          <HelloBars className="absolute" style={{ left: u(1300.5), top: u(622), fontSize: u(93.9) }} />
+        </div>
 
         <img
           src={asset("/photo/music-stand-tablet.webp")}
@@ -347,9 +382,15 @@ export default function Home() {
               </span>
             ))}
           </div>
-          <p data-reveal="hello" className="text-5xl font-medium italic leading-[1.167]">
-            <RiseText lines={helloCopy} start={T.hello} step={110} />
-          </p>
+          <div data-reveal="hello" role="heading" aria-level={2} aria-label="We are Q, your cue" className="flex flex-wrap items-end gap-x-2 text-4xl leading-[1.167]">
+            <span aria-hidden className="font-medium"><RiseText lines={helloWeAre} start={T.hello} step={110} /></span>
+            <span aria-hidden className="flex items-end">
+              <QMarkDraw start={T.helloQ} className="h-[2.1em] w-auto" />
+              <HelloComma className="mb-[-0.15em] h-[0.66em] w-[0.37em]" />
+            </span>
+            <span aria-hidden className="font-semibold"><RiseText lines={helloYourCue} start={T.helloCue} step={110} /></span>
+            <span aria-hidden className="flex text-[1.12em]"><HelloBars /><HelloBars /></span>
+          </div>
           <p data-reveal="m-left" className="text-lg leading-[1.15]">
             <RiseText lines={leftCopy} start={150} />
           </p>

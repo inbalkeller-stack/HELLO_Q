@@ -4,6 +4,9 @@ import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd, QMarkStatic } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
+import { TeamList } from "@/components/TeamList";
+import { teamMembers } from "@/components/teamData";
+import { ContactForm } from "@/components/ContactForm";
 import { IPadDemo, type Cue } from "@/components/IPadDemo";
 import { LogoSwitcher } from "@/components/LogoSwitcher";
 import { PanelWheel } from "@/components/PanelWheel";
@@ -48,7 +51,7 @@ const CLIENTS_NOTE =
   "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
 const PANEL = { x: 142, y: 299, w: 1444.69 };
-const HERO_H = 4760; // down to below the careers line (Figma panel 299 + 4893); the remaining sections follow inside the panel
+const HERO_H = 4420; // down to below the contact form (Figma panel 299 + 4893); the remaining section follows inside the panel
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -105,18 +108,10 @@ const ipadCuesMobile: Cue[] = [
 const clientsCopy = ["Our Clients"] as const;
 // Figma NEW Q3: the team list (Frame 130) and the careers line, Brygada Medium 26
 const teamCopy = ["Our team"] as const;
-const team = [
-  "Inbal Keller, Founder & Design team lead",
-  "Shirel Bar-Lev, Firmware Engineer",
-  "Shira Mitrany, CFO",
-  "Roni Stav, VP Operations",
-  "Neta Sapir, Board Design Engineer",
-  "Omer Lotem, System Architect",
-  "Gala Natapov, VP Product",
-] as const;
-const careersCopy = ["No open position at the moment. sign in to our newsletter so we stay friends!"] as const;
+const team = teamMembers.map((m) => m.name);
+const careersCopy = ["No open positions at the moment. sign in to our newsletter so we stay friends!"] as const;
 /** Sections that already have content in the design; the tabs scroll to them where they are. */
-const placedSections = ["our-team", "careers"];
+const placedSections = ["our-team", "careers", "contact"];
 const T = {
   // group "head"
   logo: 150,
@@ -155,6 +150,17 @@ function HelloComma({ className = "", style }: { className?: string; style?: Rea
           d="M12.2135 49.3601L18.6626 18.016C14.9839 19.7215 12.3043 20.5743 9.42038 19.3067C6.74079 18.1289 5.67355 14.0059 6.74083 11.8164C7.8081 9.62691 11.4797 8.07394 13.2963 9.1802C15.2492 10.3556 16.3105 11.3039 16.3105 16.1984C19.6032 12.7875 20.8425 9.76519 21.6373 6.33118L25.3255 7.76259L20.3818 28.125L16.3104 48.7783C14.9025 49.0088 14.2118 49.1987 12.2135 49.3831V49.3601Z"
           fill="#F0E6E6"
         />
+      </svg>
+    </span>
+  );
+}
+
+/** The small comma mark Figma puts before section titles (Frames 129 / 131 / 137 / 138), 13 × 23.3 */
+function SectionComma({ x, y, reveal, delay = 0 }: { x: number; y: number; reveal: string; delay?: number }) {
+  return (
+    <span data-reveal={reveal} aria-hidden className="q-ground absolute block" style={{ left: u(x), top: u(y), width: u(13), height: u(23.3) }}>
+      <svg viewBox="0 0 13 24" fill="none" className="q-from-ground block size-full" style={{ "--d": `${delay}ms` } as React.CSSProperties}>
+        <path d="M5.11695 20.6842L7.81942 7.54959C6.27787 8.26427 5.15501 8.62161 3.94651 8.09043C2.82363 7.59689 2.37641 5.86913 2.82365 4.95164C3.27089 4.03415 4.80945 3.38338 5.57071 3.84695C6.38907 4.3395 6.8338 4.73687 6.8338 6.78793C8.21358 5.35857 8.73293 4.09209 9.06599 2.65308L10.6115 3.25291L8.53988 11.7857L6.83377 20.4404C6.24379 20.537 5.95433 20.6166 5.11695 20.6939V20.6842Z" fill="#F0E6E6" />
       </svg>
     </span>
   );
@@ -313,14 +319,14 @@ export default function Home() {
         {/* Left connector (Figma Vector 109 + 116): out from the stand under the text, down, then
             right into the iPad */}
         <Rule reveal="stand" rev x={435.2} y={1385.5} w={318.8} delay={T.leftLine} dur={420} />
-        <Rule reveal="stand" x={436} y={1385.5} h={1217.5} delay={T.leftDown} dur={1500} />
-        <Rule reveal="stand" x={436} y={2603} w={141} delay={T.leftDown + 1500} dur={220} />
+        <Rule reveal="stand" x={436} y={1260} h={680} delay={T.leftDown} dur={1000} />
+        <Rule reveal="stand" x={436} y={1940} w={141} delay={T.leftDown + 1000} dur={220} />
 
         {/* Right connector (Figma Vector 114 + 115): out from the stand, down the right side,
             then left into the iPad; the text sits under its top line */}
         <Rule reveal="stand" x={940} y={1210} w={354} delay={T.rightLine} dur={420} />
-        <Rule reveal="stand" x={1294} y={1210} h={1264} delay={T.rightDown} dur={1300} />
-        <Rule reveal="stand" rev x={1176} y={2474} w={119} delay={T.rightDown + 1300} dur={200} />
+        <Rule reveal="stand" x={1294} y={1210} h={730} delay={T.rightDown} dur={1000} />
+        <Rule reveal="stand" rev x={1176} y={1940} w={119} delay={T.rightDown + 1000} dur={200} />
         <p
           data-reveal="stand"
           className="absolute whitespace-nowrap leading-[1.167] tracking-[-0.02em]"
@@ -331,13 +337,13 @@ export default function Home() {
 
         {/* iPad playing the recorded Q player (replaces the mockup template "image 7"); it drives
             the two captions below (ipadCues) */}
-        <IPadDemo cues={ipadCues} className="absolute" style={{ left: u(577), top: u(2340), width: u(602) }} />
+        <IPadDemo cues={ipadCues} className="absolute" style={{ left: u(577), top: u(1806), width: u(602) }} />
 
         <p
           data-reveal="cue"
           data-cue="sound"
           className="absolute leading-[1.167] tracking-[-0.03em] text-white"
-          style={{ left: u(435), top: u(2612), width: u(163), fontSize: u(24) }}
+          style={{ left: u(435), top: u(1951), width: u(163), fontSize: u(24) }}
         >
           <RiseText lines={soundCopy} start={T.ipadText} />
         </p>
@@ -345,56 +351,50 @@ export default function Home() {
           data-reveal="cue"
           data-cue="edit"
           className="absolute whitespace-nowrap leading-[1.167] tracking-[-0.02em] text-white"
-          style={{ left: u(1183), top: u(2482), fontSize: u(24) }}
+          style={{ left: u(1183), top: u(1948), fontSize: u(24) }}
         >
           <RiseText lines={editCopy} start={T.ipadText} />
         </p>
 
-        {/* Our Clients (Figma Frame 125) and one centered logo slot that switches between the
-            two rows (Frame 126 / 127); each row's logos rise and sink together */}
+        {/* Our Clients (Figma Frame 125, comma Frame 129) and one logo slot that switches between the
+            two rows (Frame 126 / 127), centred on Frame 126; each row's logos rise and sink together */}
+        <SectionComma x={415} y={2761} reveal="clients" delay={T.clients} />
         <h2
           data-reveal="clients"
           className="absolute whitespace-nowrap font-medium leading-[1.15]"
-          style={{ left: u(434), top: u(3320), fontSize: u(26), color: panelText }}
+          style={{ left: u(434), top: u(2756), fontSize: u(26), color: panelText }}
         >
-          <RiseText lines={clientsCopy} start={T.clients} />
+          <RiseText lines={clientsCopy} start={T.clients + 80} />
         </h2>
-        {/* after "Our Clients": a music note (Figma "Isolation_Mode") and a comma (Frame 129) */}
-        <span data-reveal="clients" className="q-ground absolute block" style={{ left: u(576), top: u(3331), width: u(19.6), height: u(26.1) }}>
-          <svg viewBox="0 0 19.56 26.14" fill="none" aria-hidden className="q-from-ground block size-full" style={{ "--d": `${T.clients + 100}ms` } as React.CSSProperties}>
-            <path d="M7.57 10.89L7.59 20.09C7.59 22.11 7.5 23.91 5.85 25.05C4.48 26 2.14 26.79 0.580003 25.41C-0.599997 24.36 0.200003 22.09 1.38 21.29C3.03 20.18 4.31 19.89 6.7 20.14V11.69V4.27L19.56 0L19.45 18.7C19.43 21.43 14.91 22.86 12.95 21.56C11.68 20.72 11.88 19 12.73 17.99C14.21 16.22 16.31 15.78 18.71 16.13L18.59 7.18L7.58 10.87L7.57 10.89ZM7.69 9.1L18.51 5.66L18.49 3.42L7.76 7.01L7.7 9.1H7.69Z" fill="#F0E6E6" />
-          </svg>
-        </span>
-        <span data-reveal="clients" className="q-ground absolute block" style={{ left: u(600), top: u(3332), width: u(13), height: u(23.3) }}>
-          <svg viewBox="0 0 13 24" fill="none" aria-hidden className="q-from-ground block size-full" style={{ "--d": `${T.clients + 200}ms` } as React.CSSProperties}>
-            <path d="M5.11695 20.6842L7.81942 7.54959C6.27787 8.26427 5.15501 8.62161 3.94651 8.09043C2.82363 7.59689 2.37641 5.86913 2.82365 4.95164C3.27089 4.03415 4.80945 3.38338 5.57071 3.84695C6.38907 4.3395 6.8338 4.73687 6.8338 6.78793C8.21358 5.35857 8.73293 4.09209 9.06599 2.65308L10.6115 3.25291L8.53988 11.7857L6.83377 20.4404C6.24379 20.537 5.95433 20.6166 5.11695 20.6939V20.6842Z" fill="#F0E6E6" />
-          </svg>
-        </span>
-        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(PANEL.x), top: u(3423), width: u(PANEL.w) }} />
-        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3560), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
+        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(479), top: u(2859), width: u(905) }} />
+        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(479), top: u(2990), width: u(905), fontSize: u(13), color: panelText }}>
           {CLIENTS_NOTE}
         </p>
 
-        {/* Our team (Figma "Our team" + Frame 130): the tab "Our team" scrolls here */}
-        <section id="our-team" aria-labelledby="our-team-title" className="absolute scroll-mt-[calc(var(--u)*60)]" style={{ left: u(435), top: u(3668), width: u(506) }}>
+        {/* Our team (Figma "Our team" + Frame 130 + the big instrument icon): the tab "Our team"
+            scrolls here; hovering a name shows that person's instrument */}
+        <section id="our-team" aria-labelledby="our-team-title" className="absolute scroll-mt-[calc(var(--u)*60)]" style={{ left: u(435), top: u(3235), width: u(506) }}>
           <h2 id="our-team-title" data-reveal="team" className="whitespace-nowrap font-medium leading-[1.154]" style={{ fontSize: u(26), color: panelText }}>
-            <RiseText lines={teamCopy} start={T.clients} />
+            <RiseText lines={teamCopy} start={T.clients + 80} />
           </h2>
-          <ul>
-            {team.map((name, i) => (
-              <li key={name} data-reveal={`team-${i}`} className="absolute whitespace-nowrap font-medium leading-[1.154]" style={{ left: 0, top: u(93 + 106 * i), fontSize: u(26), color: panelText }}>
-                <RiseText lines={[name]} start={T.clients} step={60} />
-              </li>
-            ))}
-          </ul>
+        </section>
+        <SectionComma x={419} y={3242} reveal="team" delay={T.clients} />
+        <SectionComma x={419} y={3308} reveal="team" delay={T.clients + 150} />
+        <TeamList color={panelText} />
+
+        {/* Careers (Figma "No open positions…", comma Frame 138): the tab "Careers" scrolls here */}
+        <SectionComma x={419} y={3932} reveal="careers" delay={T.clients} />
+        <section id="careers" aria-labelledby="careers-title" className="absolute scroll-mt-[calc(var(--u)*60)]" style={{ left: u(435), top: u(3923), width: u(955) }}>
+          <h2 id="careers-title" className="sr-only">Careers</h2>
+          <p data-reveal="careers" className="whitespace-nowrap font-medium leading-[1.154] tracking-[-0.04em]" style={{ fontSize: u(26), color: panelText }}>
+            <RiseText lines={careersCopy} start={T.clients + 80} step={45} />
+          </p>
         </section>
 
-        {/* Careers (Figma "No open position…"): the tab "Careers" scrolls here */}
-        <section id="careers" aria-labelledby="careers-title" className="absolute scroll-mt-[calc(var(--u)*60)]" style={{ left: u(435), top: u(4662), width: u(930) }}>
-          <h2 id="careers-title" className="sr-only">Careers</h2>
-          <p data-reveal="careers" className="font-medium leading-[1.154]" style={{ fontSize: u(26), color: panelText }}>
-            <RiseText lines={careersCopy} start={T.clients} step={45} />
-          </p>
+        {/* Newsletter / contact form (Figma Frames 132–136): the tab "Contact" scrolls here */}
+        <section id="contact" aria-labelledby="contact-title" className="absolute scroll-mt-[calc(var(--u)*200)]" style={{ left: 0, top: u(4095), width: u(1728) }}>
+          <h2 id="contact-title" className="sr-only">Contact</h2>
+          <ContactForm />
         </section>
             </div>
           </div>
@@ -474,7 +474,7 @@ export default function Home() {
             </h2>
             <ul className="mt-6 flex flex-col gap-5">
               {team.map((name, i) => (
-                <li key={name} data-reveal={`m-team-${i}`} className="text-lg font-medium leading-[1.154]">
+                <li key={name} data-reveal={`m-team-${i}`} className="text-base leading-[1.15]">
                   <RiseText lines={[name]} start={100} step={60} />
                 </li>
               ))}
@@ -485,6 +485,10 @@ export default function Home() {
             <p data-reveal="m-careers" className="text-lg font-medium leading-[1.154]">
               <RiseText lines={careersCopy} start={100} step={45} />
             </p>
+          </section>
+          <section id="m-contact" aria-labelledby="m-contact-title" className="mt-6 scroll-mt-4">
+            <h2 id="m-contact-title" className="sr-only">Contact</h2>
+            <ContactForm mobile />
           </section>
         </div>
           <Sections prefix="m-" />

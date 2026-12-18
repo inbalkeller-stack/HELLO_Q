@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+
+/**
+ * The newsletter / contact form (Figma NEW Q3 Frames 132–136): name and email fields, a
+ * "What's on your jam?" box and a "V" button, each an outlined box (0.8px #F0E6E6), Brygada Medium
+ * 26, placeholders #B0A5A5, letter spacing -4%. On desktop the boxes keep their Figma positions
+ * (relative to y 4095); on mobile they stack.
+ *
+ * This is a student concept site with no server, so nothing is sent: the button shows a short note
+ * saying so instead of pretending to submit.
+ */
+const u = (n: number) => `calc(var(--u) * ${n})`;
+const box = "border-[0.8px] border-[#f0e6e6] bg-transparent text-[#f0e6e6] outline-none placeholder:text-[#b0a5a5] focus:border-white";
+
+export function ContactForm({ mobile = false }: { mobile?: boolean }) {
+  const [sent, setSent] = useState(false);
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSent(true);
+  };
+  const note = sent ? "Thanks! This is a concept site, so nothing was sent." : "";
+
+  if (mobile) {
+    return (
+      <form onSubmit={onSubmit} className="flex flex-col gap-3 text-lg font-medium tracking-[-0.04em]">
+        <div className="flex gap-3">
+          <input aria-label="Name" name="name" placeholder="name" autoComplete="name" className={`${box} min-w-0 flex-1 p-2 text-center`} />
+          <input aria-label="Email" name="email" type="email" placeholder="email" autoComplete="email" className={`${box} min-w-0 flex-1 p-2 text-center`} />
+        </div>
+        <div className="flex gap-3">
+          <textarea aria-label="Message" name="message" placeholder="What’s on your jam?|" rows={3} className={`${box} min-w-0 flex-1 resize-none p-2`} />
+          <button type="submit" aria-label="Send" className={`${box} w-16 text-[#b0a5a5] hover:text-[#f0e6e6]`}>
+            V
+          </button>
+        </div>
+        <p role="status" className="text-xs opacity-70">{note}</p>
+      </form>
+    );
+  }
+
+  const f = { fontSize: u(26) };
+  return (
+    <form onSubmit={onSubmit} className="font-medium leading-[1.154] tracking-[-0.04em]">
+      <input
+        aria-label="Name"
+        name="name"
+        placeholder="name"
+        autoComplete="name"
+        className={`${box} absolute text-center`}
+        style={{ left: u(435), top: 0, width: u(273), height: u(55), padding: u(10), ...f }}
+      />
+      <input
+        aria-label="Email"
+        name="email"
+        type="email"
+        placeholder="email"
+        autoComplete="email"
+        className={`${box} absolute text-center`}
+        style={{ left: u(728), top: 0, width: u(273), height: u(55), padding: u(10), ...f }}
+      />
+      <textarea
+        aria-label="Message"
+        name="message"
+        placeholder="What’s on your jam?|"
+        className={`${box} absolute resize-none`}
+        style={{ left: u(436), top: u(99), width: u(716), height: u(113), padding: `${u(13.5)} ${u(7.3)}`, ...f }}
+      />
+      <button
+        type="submit"
+        aria-label="Send"
+        className={`${box} absolute text-[#b0a5a5] transition-colors hover:text-[#f0e6e6]`}
+        style={{ left: u(1165), top: u(99), width: u(129), height: u(113), ...f }}
+      >
+        V
+      </button>
+      <p role="status" className="absolute opacity-70" style={{ left: u(436), top: u(226), fontSize: u(14), color: "#f0e6e6", letterSpacing: 0 }}>
+        {note}
+      </p>
+    </form>
+  );
+}

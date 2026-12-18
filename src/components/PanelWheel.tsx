@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 
 /** iPad height plus breathing room above and below, in design px. */
-const FIT = 733 + 2 * 40;
+const FIT = 734 + 2 * 40;
 /** Panel top in Figma, and how far the frame may lift so the header (Q at y 207) stays on screen. */
-const PANEL_TOP = 304;
+const PANEL_TOP = 299;
 const MAX_LIFT = 195;
 
 /**

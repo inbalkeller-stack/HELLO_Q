@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * The Figma button components Contact / Our team (65:2529), Careers (65:2536) and Sales (65:2541).
+ * The Figma button components Contact / Our team (65:2529), Careers (65:2536) and Download now (65:2541).
  * At rest: just the label. On hover (Variant2): an open rectangle is drawn around the label,
  * a 1px stroke that builds from one edge until it is complete. It starts at the open
  * bottom-right corner, runs left along the bottom, up the left side, across the top

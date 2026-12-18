@@ -4,16 +4,16 @@ import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
 import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
-import { IPadDemo } from "@/components/IPadDemo";
+import { IPadDemo, type Cue } from "@/components/IPadDemo";
 import { LogoSwitcher } from "@/components/LogoSwitcher";
 import { PanelWheel } from "@/components/PanelWheel";
 
 /**
  * The whole site is this one page — Figma file q-site, frame "NEW Q3" (1728 wide).
  * A fixed orchestra video background; a dark wine panel runs down the page holding the line-up of
- * instruments, "Hello! We are your Cue!", the music stand with its two callouts, lines running down
+ * instruments, "Hi, We are your cue!", the music stand with its two callouts, lines running down
  * to an iPad playing a recording of the Q player prototype, "Our Clients" with two rows of logos, and below
- * them the sections Contact / Our team / Careers / Sales that the tabs scroll to.
+ * them the sections Contact / Our team / Careers / Download now that the tabs scroll to.
  * Desktop (md+): the top part keeps its artboard positions, scaled by --u (1 design px = 100vw / 1728).
  * Mobile: the same content stacked.
  */
@@ -22,24 +22,24 @@ const u = (n: number) => `calc(var(--u) * ${n})`;
 
 /** Instruments along the top of the panel: [file, label, x, y, w, h] on the artboard. */
 const lineUp: readonly (readonly [string, string, number, number, number, number])[] = [
-  ["horn", "French horn", 163, 348, 56.91, 53.04],
-  ["oboe", "Oboe", 263, 346, 13.26, 54.14],
-  ["cello", "Cello", 323, 342, 57.51, 82.8],
-  ["baton", "Conductor's baton", 410, 346, 4.97, 73.76],
-  ["trumpet-q3-left", "Trumpet", 454, 347, 73.13, 73.45],
-  ["clarinet", "Clarinet", 550, 354, 17.13, 56.91],
-  ["trombone-q3", "Trombone", 604, 362, 108.96, 54.52],
-  ["flute-q3", "Flute", 728, 348, 49.1, 78.33],
-  ["bassoon", "Bassoon", 814, 356, 35.4, 61.33],
-  ["triangle", "Triangle", 914, 380, 41.99, 28.73],
-  ["horn", "French horn", 1021, 371, 56.91, 53.04],
-  ["saxophone-q3", "Saxophone", 1110, 367, 52.49, 65.75],
-  ["oboe", "Oboe", 1199, 369, 13.26, 54.14],
-  ["cello", "Cello", 1240, 360, 57.51, 82.8],
-  ["baton", "Conductor's baton", 1312, 362, 4.97, 74.22],
-  ["trumpet-q3-right", "Trumpet", 1331.96, 361.36, 73.21, 72.74],
-  ["baritone", "Baritone", 1441, 358, 64.64, 83.98],
-  ["clarinet", "Clarinet", 1548, 369, 17.13, 56.91],
+  ["horn", "French horn", 163, 343, 56.91, 53.04],
+  ["oboe", "Oboe", 263, 341, 13.26, 54.14],
+  ["cello", "Cello", 323, 337, 57.51, 82.8],
+  ["baton", "Conductor's baton", 410, 341, 4.97, 73.76],
+  ["trumpet-q3-left", "Trumpet", 454, 342, 73.13, 73.45],
+  ["clarinet", "Clarinet", 550, 349, 17.13, 56.91],
+  ["trombone-q3", "Trombone", 604, 357, 108.96, 54.52],
+  ["flute-q3", "Flute", 728, 343, 49.1, 78.33],
+  ["bassoon", "Bassoon", 814, 351, 35.4, 61.33],
+  ["triangle", "Triangle", 914, 375, 41.99, 28.73],
+  ["horn", "French horn", 1021, 366, 56.91, 53.04],
+  ["saxophone-q3", "Saxophone", 1110, 362, 52.49, 65.75],
+  ["oboe", "Oboe", 1199, 364, 13.26, 54.14],
+  ["cello", "Cello", 1240, 355, 57.51, 82.8],
+  ["baton", "Conductor's baton", 1312, 357, 4.97, 74.22],
+  ["trumpet-q3-right", "Trumpet", 1331.96, 356.36, 73.21, 72.74],
+  ["baritone", "Baritone", 1441, 353, 64.64, 83.98],
+  ["clarinet", "Clarinet", 1548, 364, 17.13, 56.91],
 ];
 
 const panelBg = "#20060a";
@@ -47,8 +47,8 @@ const panelBg = "#20060a";
 const CLIENTS_NOTE =
   "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
-const PANEL = { x: 142, y: 304, w: 1444.69 };
-const HERO_H = 3639; // artboard height: down to the bottom of the wine panel (304 + 3335); the sections follow inside the panel
+const PANEL = { x: 142, y: 299, w: 1444.69 };
+const HERO_H = 3634; // artboard height: down to the bottom of the wine panel (299 + 3335); the sections follow inside the panel
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -72,21 +72,35 @@ function Rule({ x, y, w = 0, h = 0, delay, dur, reveal, rev = false }: { x: numb
 
 /*
  * Load choreography: the Q mark draws itself and "Que, play perfect." rises; the instruments rise
- * out of the ground left to right; "Hello! We are your Cue!" rises; then beside the music stand the
- * left text rises word by word and its line is drawn toward the stand; the right callout is drawn
- * (out from the stand, down, then along) and the right text rises.
+ * out of the ground left to right; "Hi, We are your cue!" rises; then beside the music stand the
+ * left text rises word by word and its line is drawn out from the stand, then down toward the
+ * iPad; the right line is drawn out from the stand and down, and the right text rises. The two
+ * captions at the iPad follow its video (see ipadCues).
  */
 const queCopy = ["Que,", "play", "perfect."] as const;
-const helloCopy = ["Hello! We are your Cue!"] as const;
+const helloCopy = ["Hi, We are your cue!"] as const;
 const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
-// exactly as in Figma (incl. the leading space before "all" and the spelling "togerther")
-const rightCopy = ["The New tech. connecting", "\u00a0all players togerther in one live system"] as const;
+// exactly as in Figma (incl. the spelling "togerther"); wraps inside its 273px box
+const rightCopy = ["The New tech. connecting", "all players togerther in one live system"] as const;
 /*
  * Each group starts when it scrolls into view (data-reveal + RevealOnView); the delays below are
  * counted from that moment. Groups already on screen when the page opens start right away.
  */
 const soundCopy = ["Sound to sheet tech,", "counting becomes easy"] as const;
-const editCopy = ["Edit easily & fast"] as const;
+const editCopy = ["Edit mode"] as const;
+/*
+ * The captions at the iPad follow its recording (public/video/ipad-demo-2.mp4): "Sound to sheet
+ * tech…" from the moment the 1 2 3 4 count-in starts (the very start of the video), "Edit mode"
+ * only while the video shows edit mode (the colour palette is open, 7.5 s – 42 s).
+ */
+const ipadCues: Cue[] = [
+  { id: "sound", from: 0 },
+  { id: "edit", from: 7.5, to: 42 },
+];
+const ipadCuesMobile: Cue[] = [
+  { id: "m-sound", from: 0 },
+  { id: "m-edit", from: 7.5, to: 42 },
+];
 const clientsCopy = ["Our Clients"] as const;
 const T = {
   // group "head"
@@ -102,14 +116,12 @@ const T = {
   // group "stand"
   left: 200,
   leftLine: 850,
-  rightLineX: 1300,
-  rightLineY: 1420,
-  rightLineUnder: 1670,
-  right: 1950,
-  leftDown: 1300, // the long line from the left text down toward the iPad
-  rightDown: 2000, // the long line from the right text down toward the iPad
-  // group "ipad": short lines into the iPad, then its two texts
-  ipadText: 300,
+  rightLine: 1250,
+  right: 1650,
+  leftDown: 1270, // the long line from the left text down toward the iPad
+  rightDown: 1670, // the long line from the right text down toward the iPad
+  // the captions at the iPad (driven by its video): delay of the first word
+  ipadText: 100,
   // group "clients": "Our Clients" rises; then each logo row rises as one (groups "logos-1", "logos-2")
   clients: 150,
 };
@@ -188,8 +200,8 @@ export default function Home() {
         />
         <QueMark className="q-frame-lift absolute" style={{ left: u(205), top: u(219), width: u(75), fontSize: u(14.78) }} />
 
-        {/* Figma "Frame 122": Contact, Our team, Careers, Sales — 38px tall row at (1156, 253) */}
-        <div className="q-frame-lift absolute flex items-end" style={{ left: u(1156), top: u(253), height: u(38) }}>
+        {/* Figma "Frame 122": Contact, Our team, Careers, Download now — 38px tall row at (1073, 253) */}
+        <div className="q-frame-lift absolute flex items-end" style={{ left: u(1073), top: u(253), height: u(38) }}>
           <SiteNav />
         </div>
 
@@ -224,8 +236,8 @@ export default function Home() {
 
         <p
           data-reveal="hello"
-          className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
-          style={{ left: u(434.4), top: u(524.4), fontSize: u(26), color: panelText }}
+          className="absolute whitespace-nowrap font-medium italic leading-[1.167]"
+          style={{ left: u(287), top: u(493), fontSize: u(130.26), color: panelText }}
         >
           <RiseText lines={helloCopy} start={T.hello} step={110} />
         </p>
@@ -236,51 +248,54 @@ export default function Home() {
           width={539}
           height={808}
           className="absolute max-w-none"
-          style={{ left: u(628), top: u(814), width: u(450.49), height: u(675.74) }}
+          style={{ left: u(628), top: u(809), width: u(450.49), height: u(675.74) }}
         />
 
         <p
           data-reveal="stand"
           className="absolute whitespace-nowrap leading-[1.15]"
-          style={{ left: u(434.4), top: u(980.4), fontSize: u(21.737), color: panelText }}
+          style={{ left: u(434.4), top: u(975.4), fontSize: u(20), color: panelText }}
         >
           <RiseText lines={leftCopy} start={T.left} />
         </p>
-        <Rule reveal="stand" x={435} y={1039.5} w={293} delay={T.leftLine} dur={420} />
+        {/* Left connector (Figma Vector 109 + 116): out from the stand under the text, down, then
+            right into the iPad */}
+        <Rule reveal="stand" rev x={435} y={1034.5} w={293} delay={T.leftLine} dur={420} />
+        <Rule reveal="stand" x={436} y={1034.5} h={1159.5} delay={T.leftDown} dur={1500} />
+        <Rule reveal="stand" x={436} y={2194} w={141} delay={T.leftDown + 1500} dur={220} />
 
-        <Rule reveal="stand" x={990} y={989} w={31} delay={T.rightLineX} dur={120} />
-        <Rule reveal="stand" x={1021} y={988} h={132} delay={T.rightLineY} dur={250} />
-        <Rule reveal="stand" x={1020} y={1121} w={274} delay={T.rightLineUnder} dur={300} />
+        {/* Right connector (Figma Vector 114 + 115): out from the stand, down the right side,
+            then left into the iPad; the text sits under its top line */}
+        <Rule reveal="stand" x={1001} y={1035} w={294} delay={T.rightLine} dur={420} />
+        <Rule reveal="stand" x={1294} y={1035} h={839} delay={T.rightDown} dur={1100} />
+        <Rule reveal="stand" rev x={1176} y={1874} w={119} delay={T.rightDown + 1100} dur={200} />
         <p
           data-reveal="stand"
           className="absolute leading-[1.15] tracking-[-0.02em]"
-          style={{ left: u(1021), top: u(1132), width: u(273), fontSize: u(21.737), color: panelText }}
+          style={{ left: u(1021), top: u(1051), width: u(273), fontSize: u(20), color: panelText }}
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
 
-        {/* Long connectors from the two texts down to the iPad (Figma Vector 116 / 115) */}
-        <Rule reveal="stand" x={437} y={1040} h={908.5} delay={T.leftDown} dur={1400} />
-        <Rule reveal="stand" x={1294.5} y={1122} h={757} delay={T.rightDown} dur={1200} />
-        <Rule reveal="ipad" x={437} y={1948.5} w={141.5} delay={0} dur={220} />
-        <Rule reveal="ipad" rev x={1183.5} y={1879} w={111} delay={0} dur={200} />
-
-        {/* iPad playing the recorded Q player walkthrough (replaces the mockup template "image 7") */}
-        <IPadDemo className="absolute" style={{ left: u(577), top: u(1762), width: u(602) }} />
+        {/* iPad playing the recorded Q player (replaces the mockup template "image 7"); it drives
+            the two captions below (ipadCues) */}
+        <IPadDemo cues={ipadCues} className="absolute" style={{ left: u(577), top: u(1757), width: u(602) }} />
 
         <p
-          data-reveal="ipad"
+          data-reveal="cue"
+          data-cue="sound"
           className="absolute whitespace-nowrap leading-[1.15] text-white"
-          style={{ left: u(265), top: u(1960), fontSize: u(26) }}
+          style={{ left: u(329), top: u(2204), fontSize: u(20) }}
         >
           <RiseText lines={soundCopy} start={T.ipadText} />
         </p>
         <p
-          data-reveal="ipad"
+          data-reveal="cue"
+          data-cue="edit"
           className="absolute whitespace-nowrap leading-[1.15] text-white"
-          style={{ left: u(1239), top: u(1898), fontSize: u(26) }}
+          style={{ left: u(1199), top: u(1880), fontSize: u(20) }}
         >
-          <RiseText lines={editCopy} start={T.ipadText + 200} />
+          <RiseText lines={editCopy} start={T.ipadText} />
         </p>
 
         {/* Our Clients (Figma Frame 125) and one centered logo slot that switches between the
@@ -288,12 +303,12 @@ export default function Home() {
         <h2
           data-reveal="clients"
           className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
-          style={{ left: u(447.5), top: u(3209), fontSize: u(26), color: panelText }}
+          style={{ left: u(447.5), top: u(3204), fontSize: u(26), color: panelText }}
         >
           <RiseText lines={clientsCopy} start={T.clients} />
         </h2>
-        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(PANEL.x), top: u(3320), width: u(PANEL.w) }} />
-        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3470), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
+        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(PANEL.x), top: u(3315), width: u(PANEL.w) }} />
+        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3465), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
           {CLIENTS_NOTE}
         </p>
             </div>
@@ -332,10 +347,10 @@ export default function Home() {
               </span>
             ))}
           </div>
-          <p data-reveal="hello" className="text-2xl font-medium italic leading-[1.15]">
+          <p data-reveal="hello" className="text-5xl font-medium italic leading-[1.167]">
             <RiseText lines={helloCopy} start={T.hello} step={110} />
           </p>
-          <p data-reveal="m-left" className="text-xl leading-[1.15]">
+          <p data-reveal="m-left" className="text-lg leading-[1.15]">
             <RiseText lines={leftCopy} start={150} />
           </p>
           <img
@@ -348,12 +363,12 @@ export default function Home() {
           <p data-reveal="m-right" className="text-lg leading-[1.15] tracking-[-0.02em]">
             <RiseText lines={rightCopy} start={150} step={60} />
           </p>
-          <p data-reveal="m-sound" className="text-xl leading-[1.15] text-white">
-            <RiseText lines={soundCopy} start={150} />
+          <p data-reveal="cue" data-cue="m-sound" className="text-lg leading-[1.15] text-white">
+            <RiseText lines={soundCopy} start={T.ipadText} />
           </p>
-          <IPadDemo className="mx-auto w-full max-w-sm" />
-          <p data-reveal="m-edit" className="text-xl leading-[1.15] text-white">
-            <RiseText lines={editCopy} start={150} />
+          <IPadDemo cues={ipadCuesMobile} className="mx-auto w-full max-w-sm" />
+          <p data-reveal="cue" data-cue="m-edit" className="text-lg leading-[1.15] text-white">
+            <RiseText lines={editCopy} start={T.ipadText} />
           </p>
           <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium italic leading-[1.15]">
             <RiseText lines={clientsCopy} start={150} />

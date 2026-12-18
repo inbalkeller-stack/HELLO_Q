@@ -20,7 +20,7 @@ export function RevealOnView() {
 
     const start = () => {
       if (cancelled || observers.length) return;
-      const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]")).filter((el) => el.getClientRects().length);
+      const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-cue])")).filter((el) => el.getClientRects().length);
       const visible = new Map<string, Set<Element>>();
       const onEntries = (entries: IntersectionObserverEntry[]) => {
         const changed = new Map<string, IntersectionObserverEntry>();

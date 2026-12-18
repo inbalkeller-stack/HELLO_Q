@@ -5,12 +5,12 @@ export const navItems = [
   { id: "contact", label: "Contact" },
   { id: "our-team", label: "Our team" },
   { id: "careers", label: "Careers" },
-  { id: "sales", label: "Sales" },
+  { id: "download", label: "Download now" },
 ] as const;
 
 /**
  * Top navigation: the Figma button components as placed in NEW Q3 "Frame 122":
- * Contact, Our team, Careers, Sales — Brygada 1918 Regular 17px, white, 10px padding, 41px apart.
+ * Contact, Our team, Careers, Download now — Brygada 1918 Regular 17px, white, 10px padding, 41px apart.
  * On hover a frame is drawn around the label (see FrameButton); a click scrolls the red panel to
  * the section. `prefix` matches the section ids of the layout (desktop "" / mobile "m-").
  */

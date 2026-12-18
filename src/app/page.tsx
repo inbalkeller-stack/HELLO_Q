@@ -48,7 +48,7 @@ const CLIENTS_NOTE =
   "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
 const PANEL = { x: 142, y: 299, w: 1444.69 };
-const HERO_H = 3640; // down to below the clients logos (the Figma panel, 299 + 4893, continues with the team section in progress); the sections follow inside the panel
+const HERO_H = 4760; // down to below the careers line (Figma panel 299 + 4893); the remaining sections follow inside the panel
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -103,6 +103,20 @@ const ipadCuesMobile: Cue[] = [
   { id: "m-edit", from: 1.5, to: 13.1 },
 ];
 const clientsCopy = ["Our Clients"] as const;
+// Figma NEW Q3: the team list (Frame 130) and the careers line, Brygada Medium 26
+const teamCopy = ["Our team"] as const;
+const team = [
+  "Inbal Keller, Founder & Design team lead",
+  "Shirel Bar-Lev, Firmware Engineer",
+  "Shira Mitrany, CFO",
+  "Roni Stav, VP Operations",
+  "Neta Sapir, Board Design Engineer",
+  "Omer Lotem, System Architect",
+  "Gala Natapov, VP Product",
+] as const;
+const careersCopy = ["No open position at the moment. sign in to our newsletter so we stay friends!"] as const;
+/** Sections that already have content in the design; the tabs scroll to them where they are. */
+const placedSections = ["our-team", "careers"];
 const T = {
   // group "head"
   logo: 150,
@@ -190,14 +204,15 @@ function Background() {
  * section to the top. `prefix` keeps the ids unique between the desktop and mobile layouts.
  */
 function Sections({ prefix = "" }: { prefix?: string }) {
+  const rest = navItems.filter((item) => !placedSections.includes(item.id));
   return (
     <div className="pb-16 md:pb-[calc(var(--u)*200)]">
-      {navItems.map((item, i) => (
+      {rest.map((item, i) => (
         <section
           key={item.id}
           id={`${prefix}${item.id}`}
           aria-labelledby={`${prefix}${item.id}-title`}
-          style={i === navItems.length - 1 ? { minHeight: "100svh" } : undefined}
+          style={i === rest.length - 1 ? { minHeight: "100svh" } : undefined}
           className="scroll-mt-4 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*40)]"
         >
           <h2 id={`${prefix}${item.id}-title`} className="sr-only">
@@ -321,7 +336,7 @@ export default function Home() {
         <p
           data-reveal="cue"
           data-cue="sound"
-          className="absolute leading-[1.167] text-white"
+          className="absolute leading-[1.167] tracking-[-0.03em] text-white"
           style={{ left: u(435), top: u(2612), width: u(163), fontSize: u(24) }}
         >
           <RiseText lines={soundCopy} start={T.ipadText} />
@@ -329,7 +344,7 @@ export default function Home() {
         <p
           data-reveal="cue"
           data-cue="edit"
-          className="absolute whitespace-nowrap leading-[1.167] text-white"
+          className="absolute whitespace-nowrap leading-[1.167] tracking-[-0.02em] text-white"
           style={{ left: u(1183), top: u(2482), fontSize: u(24) }}
         >
           <RiseText lines={editCopy} start={T.ipadText} />
@@ -359,6 +374,28 @@ export default function Home() {
         <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3560), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
           {CLIENTS_NOTE}
         </p>
+
+        {/* Our team (Figma "Our team" + Frame 130): the tab "Our team" scrolls here */}
+        <section id="our-team" aria-labelledby="our-team-title" className="absolute scroll-mt-[calc(var(--u)*60)]" style={{ left: u(435), top: u(3668), width: u(506) }}>
+          <h2 id="our-team-title" data-reveal="team" className="whitespace-nowrap font-medium leading-[1.154]" style={{ fontSize: u(26), color: panelText }}>
+            <RiseText lines={teamCopy} start={T.clients} />
+          </h2>
+          <ul>
+            {team.map((name, i) => (
+              <li key={name} data-reveal={`team-${i}`} className="absolute whitespace-nowrap font-medium leading-[1.154]" style={{ left: 0, top: u(93 + 106 * i), fontSize: u(26), color: panelText }}>
+                <RiseText lines={[name]} start={T.clients} step={60} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Careers (Figma "No open position…"): the tab "Careers" scrolls here */}
+        <section id="careers" aria-labelledby="careers-title" className="absolute scroll-mt-[calc(var(--u)*60)]" style={{ left: u(435), top: u(4662), width: u(930) }}>
+          <h2 id="careers-title" className="sr-only">Careers</h2>
+          <p data-reveal="careers" className="font-medium leading-[1.154]" style={{ fontSize: u(26), color: panelText }}>
+            <RiseText lines={careersCopy} start={T.clients} step={45} />
+          </p>
+        </section>
             </div>
           </div>
           <Sections />
@@ -431,6 +468,24 @@ export default function Home() {
           </h2>
           <LogoSwitcher group="m-logos" unit="0.3px" />
           <p className="text-xs leading-snug opacity-60">{CLIENTS_NOTE}</p>
+          <section id="m-our-team" aria-labelledby="m-our-team-title" className="mt-8 scroll-mt-4">
+            <h2 id="m-our-team-title" data-reveal="m-team" className="text-2xl font-medium leading-[1.154]">
+              <RiseText lines={teamCopy} start={150} />
+            </h2>
+            <ul className="mt-6 flex flex-col gap-5">
+              {team.map((name, i) => (
+                <li key={name} data-reveal={`m-team-${i}`} className="text-lg font-medium leading-[1.154]">
+                  <RiseText lines={[name]} start={100} step={60} />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section id="m-careers" aria-labelledby="m-careers-title" className="mt-8 scroll-mt-4">
+            <h2 id="m-careers-title" className="sr-only">Careers</h2>
+            <p data-reveal="m-careers" className="text-lg font-medium leading-[1.154]">
+              <RiseText lines={careersCopy} start={100} step={45} />
+            </p>
+          </section>
         </div>
           <Sections prefix="m-" />
         </div>

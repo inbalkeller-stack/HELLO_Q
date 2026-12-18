@@ -3,10 +3,12 @@
 import { useEffect } from "react";
 
 /** iPad height plus breathing room above and below, in design px. */
-const FIT = 699 + 2 * 40;
+const FIT = 848 + 2 * 40;
 /** Panel top in Figma, and how far the frame may lift so the header (Q at y 207) stays on screen. */
 const PANEL_TOP = 299;
 const MAX_LIFT = 195;
+/** Scroll distance (wheel / trackpad delta, px) that sends one instrument up. */
+const ICON_STEP = 32;
 
 /**
  * The page itself never scrolls (the frame is fixed); only the red panel does.
@@ -15,6 +17,10 @@ const MAX_LIFT = 195;
  * - Once the panel has been scrolled, html gets `q-scrolled` and the frame lifts by --lift: just
  *   enough for the iPad to fit inside the panel on this screen (at most MAX_LIFT design px).
  *   Scrolled back to the top, it returns to the Figma position.
+ * - Scroll gate (desktop): while the panel is at the top, scrolling down first sends the
+ *   instruments up one by one, left to right, following the scroll (one per ICON_STEP of scroll);
+ *   only when the last one has gone does the panel itself scroll. At the top, scrolling up brings
+ *   them back one by one, right to left.
  */
 export function PanelWheel() {
   useEffect(() => {
@@ -22,13 +28,43 @@ export function PanelWheel() {
     const visiblePanel = () =>
       Array.from(document.querySelectorAll<HTMLElement>(".q-panel-scroll")).find((el) => el.getClientRects().length);
 
+    // the desktop line-up, left to right
+    const icons = Array.from(document.querySelectorAll<HTMLElement>('main [data-reveal="icons"]')).filter(
+      (el) => el.closest("main")?.classList.contains("md:block"),
+    );
+    let gone = 0; // how many instruments have gone up
+    let acc = 0; // scroll not yet turned into a step
+    const setGone = (n: number) => {
+      gone = Math.max(0, Math.min(icons.length, n));
+      root.classList.add("q-icons-gated");
+      icons.forEach((el, i) => el.classList.toggle("q-gone", i < gone));
+    };
+    const pixels = (e: WheelEvent) => (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
+
     const onWheel = (e: WheelEvent) => {
-      const target = e.target as Element | null;
-      if (target?.closest(".q-panel-scroll")) return; // already scrolling the panel
       const panel = visiblePanel();
       if (!panel) return;
+      const dy = pixels(e);
+      // the gate: at the top of the panel the scroll moves the instruments first
+      if (icons.length && window.innerWidth >= 768 && panel.scrollTop <= 0 && dy !== 0) {
+        const goingDown = dy > 0;
+        if ((goingDown && gone < icons.length) || (!goingDown && gone > 0)) {
+          e.preventDefault();
+          if (Math.sign(acc) !== Math.sign(dy)) acc = 0;
+          acc += dy;
+          const steps = Math.trunc(acc / ICON_STEP);
+          if (steps) {
+            acc -= steps * ICON_STEP;
+            setGone(gone + steps);
+            if (gone === icons.length || gone === 0) acc = 0;
+          }
+          return;
+        }
+      }
+      const target = e.target as Element | null;
+      if (target?.closest(".q-panel-scroll")) return; // already scrolling the panel
       e.preventDefault();
-      panel.scrollBy({ top: e.deltaY, left: 0, behavior: "instant" as ScrollBehavior });
+      panel.scrollBy({ top: dy, left: 0, behavior: "instant" as ScrollBehavior });
     };
 
     const computeLift = () => {
@@ -44,7 +80,10 @@ export function PanelWheel() {
 
     const panels = Array.from(document.querySelectorAll<HTMLElement>(".q-panel-scroll"));
     const onScroll = (e: Event) => {
-      root.classList.toggle("q-scrolled", (e.currentTarget as HTMLElement).scrollTop > 40);
+      const top = (e.currentTarget as HTMLElement).scrollTop;
+      root.classList.toggle("q-scrolled", top > 40);
+      // moved some other way (a tab, the keyboard): the instruments are gone too
+      if (top > 0 && gone < icons.length && window.innerWidth >= 768) setGone(icons.length);
     };
 
     computeLift();
@@ -55,7 +94,8 @@ export function PanelWheel() {
       window.removeEventListener("resize", computeLift);
       window.removeEventListener("wheel", onWheel);
       panels.forEach((p) => p.removeEventListener("scroll", onScroll));
-      root.classList.remove("q-scrolled");
+      root.classList.remove("q-scrolled", "q-icons-gated");
+      icons.forEach((el) => el.classList.remove("q-gone"));
     };
   }, []);
   return null;

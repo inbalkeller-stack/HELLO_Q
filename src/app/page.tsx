@@ -29,11 +29,11 @@ const lineUp: readonly (readonly [string, string, number, number, number, number
   ["trumpet-q3-left", "Trumpet", 454, 342, 73.13, 73.45],
   ["clarinet", "Clarinet", 550, 349, 17.13, 56.91],
   ["trombone-q3", "Trombone", 604, 357, 108.96, 54.52],
-  ["flute-q3", "Flute", 728, 343, 49.1, 78.33],
+  ["flute-q4", "Flute", 728.1, 363.6, 49.1, 114.9],
   ["bassoon", "Bassoon", 814, 351, 35.4, 61.33],
   ["triangle", "Triangle", 914, 375, 41.99, 28.73],
   ["horn", "French horn", 1021, 366, 56.91, 53.04],
-  ["saxophone-q3", "Saxophone", 1110, 362, 52.49, 65.75],
+  ["saxophone-q4", "Saxophone", 1110.2, 391.4, 52.5, 96.5],
   ["oboe", "Oboe", 1199, 364, 13.26, 54.14],
   ["cello", "Cello", 1240, 355, 57.51, 82.8],
   ["baton", "Conductor's baton", 1312, 357, 4.97, 74.22],
@@ -42,13 +42,13 @@ const lineUp: readonly (readonly [string, string, number, number, number, number
   ["clarinet", "Clarinet", 1548, 364, 17.13, 56.91],
 ];
 
-const panelBg = "#20060a";
+const panelBg = "#140104"; // Figma NEW Q panel fill
 /** Shown under the logos: Q is a concept brand, so the orchestras are not real clients. */
 const CLIENTS_NOTE =
   "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
 const PANEL = { x: 142, y: 299, w: 1444.69 };
-const HERO_H = 3634; // artboard height: down to the bottom of the wine panel (299 + 3335); the sections follow inside the panel
+const HERO_H = 3640; // down to below the clients logos (the Figma panel, 299 + 4893, continues with the team section in progress); the sections follow inside the panel
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -90,7 +90,7 @@ const rightCopy = ["The live orchestra sheet system"] as const;
 const soundCopy = ["Shows conductor\u2019s", "count, live on sheet"] as const;
 const editCopy = ["Edit easily"] as const;
 /*
- * The captions at the iPad follow its recording (public/video/ipad-demo-5.mp4): "Shows conductor’s
+ * The captions at the iPad follow its recording (public/video/ipad-demo-6.mp4): "Shows conductor’s
  * count…" from the moment the 1 2 3 4 count starts (the very start of the video), "Edit easily"
  * only while the video shows edit mode (the colour palette is open, 1.5 s – 13.1 s).
  */
@@ -265,72 +265,72 @@ export default function Home() {
 
         {/* Heading (Figma NEW Q3): "We are" · the Q mark · "," · "your cue" · "||" */}
         <div data-reveal="hello" role="heading" aria-level={2} aria-label="We are Q, your cue" className="absolute inset-0">
-          <p aria-hidden className="absolute whitespace-nowrap font-medium leading-[1.167]" style={{ left: u(428), top: u(630), fontSize: u(84), color: panelText }}>
+          <p aria-hidden className="absolute whitespace-nowrap font-medium leading-[1.167]" style={{ left: u(428), top: u(717), fontSize: u(84), color: panelText }}>
             <RiseText lines={helloWeAre} start={T.hello} step={110} />
           </p>
-          <span className="q-ground absolute block" style={{ left: u(688), top: u(564), width: u(165.4), height: u(176.9) }}>
+          <span className="q-ground absolute block" style={{ left: u(692), top: u(653), width: u(165.4), height: u(176.9) }}>
             <QMarkStatic className="q-from-ground block size-full max-w-none" style={{ "--d": `${T.helloQ}ms` } as React.CSSProperties} />
           </span>
-          <HelloComma className="absolute" style={{ left: u(868), top: u(707), width: u(31), height: u(55.7) }} />
-          <p aria-hidden className="absolute whitespace-nowrap font-semibold leading-[1.167]" style={{ left: u(941), top: u(630), fontSize: u(84), color: panelText }}>
+          <HelloComma className="absolute" style={{ left: u(878), top: u(791), width: u(31), height: u(55.7) }} />
+          <p aria-hidden className="absolute whitespace-nowrap font-semibold leading-[1.167]" style={{ left: u(941), top: u(717), fontSize: u(84), color: panelText }}>
             <RiseText lines={helloYourCue} start={T.helloCue} step={110} />
           </p>
-          <HelloBars className="absolute" style={{ left: u(1286), top: u(622), fontSize: u(93.9) }} />
-          <HelloBars className="absolute" style={{ left: u(1300.5), top: u(622), fontSize: u(93.9) }} />
+          <HelloBars className="absolute" style={{ left: u(1286), top: u(709), fontSize: u(93.9) }} />
+          <HelloBars className="absolute" style={{ left: u(1300.5), top: u(709), fontSize: u(93.9) }} />
         </div>
 
         <img
           src={asset("/photo/music-stand-tablet-2.webp")}
           alt="A music stand holding a tablet that shows sheet music"
-          width={539}
-          height={808}
+          width={1078}
+          height={1616}
           className="absolute max-w-none"
-          style={{ left: u(628), top: u(1066), width: u(450.49), height: u(675.74) }}
+          style={{ left: u(472), top: u(1027), width: u(734), height: u(1101) }}
         />
 
         <p
           data-reveal="stand"
-          className="absolute whitespace-nowrap leading-[1.15]"
-          style={{ left: u(434.4), top: u(1232.4), fontSize: u(20), color: panelText }}
+          className="absolute whitespace-nowrap leading-[1.167]"
+          style={{ left: u(436.4), top: u(1312.4), fontSize: u(24), color: panelText }}
         >
           <RiseText lines={leftCopy} start={T.left} />
         </p>
         {/* Left connector (Figma Vector 109 + 116): out from the stand under the text, down, then
             right into the iPad */}
-        <Rule reveal="stand" rev x={435} y={1291.5} w={293} delay={T.leftLine} dur={420} />
-        <Rule reveal="stand" x={436} y={1291.5} h={1159.5} delay={T.leftDown} dur={1500} />
-        <Rule reveal="stand" x={436} y={2451} w={141} delay={T.leftDown + 1500} dur={220} />
+        <Rule reveal="stand" rev x={435.2} y={1385.5} w={318.8} delay={T.leftLine} dur={420} />
+        <Rule reveal="stand" x={436} y={1385.5} h={1217.5} delay={T.leftDown} dur={1500} />
+        <Rule reveal="stand" x={436} y={2603} w={141} delay={T.leftDown + 1500} dur={220} />
 
         {/* Right connector (Figma Vector 114 + 115): out from the stand, down the right side,
             then left into the iPad; the text sits under its top line */}
-        <Rule reveal="stand" x={1001} y={1292} w={294} delay={T.rightLine} dur={420} />
-        <Rule reveal="stand" x={1294} y={1292} h={839} delay={T.rightDown} dur={1100} />
-        <Rule reveal="stand" rev x={1176} y={2131} w={119} delay={T.rightDown + 1100} dur={200} />
+        <Rule reveal="stand" x={940} y={1210} w={354} delay={T.rightLine} dur={420} />
+        <Rule reveal="stand" x={1294} y={1210} h={1264} delay={T.rightDown} dur={1300} />
+        <Rule reveal="stand" rev x={1176} y={2474} w={119} delay={T.rightDown + 1300} dur={200} />
         <p
           data-reveal="stand"
-          className="absolute whitespace-nowrap leading-[1.15] tracking-[-0.02em]"
-          style={{ left: u(1017), top: u(1261), fontSize: u(20), color: panelText }}
+          className="absolute whitespace-nowrap leading-[1.167] tracking-[-0.02em]"
+          style={{ left: u(961), top: u(1169), fontSize: u(24), color: panelText }}
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
 
         {/* iPad playing the recorded Q player (replaces the mockup template "image 7"); it drives
             the two captions below (ipadCues) */}
-        <IPadDemo cues={ipadCues} className="absolute" style={{ left: u(577), top: u(1757), width: u(602) }} />
+        <IPadDemo cues={ipadCues} className="absolute" style={{ left: u(577), top: u(2340), width: u(602) }} />
 
         <p
           data-reveal="cue"
           data-cue="sound"
-          className="absolute leading-[1.15] text-white"
-          style={{ left: u(435), top: u(2459), width: u(163), fontSize: u(20) }}
+          className="absolute leading-[1.167] text-white"
+          style={{ left: u(435), top: u(2612), width: u(163), fontSize: u(24) }}
         >
           <RiseText lines={soundCopy} start={T.ipadText} />
         </p>
         <p
           data-reveal="cue"
           data-cue="edit"
-          className="absolute whitespace-nowrap leading-[1.15] text-white"
-          style={{ left: u(1199), top: u(2138), fontSize: u(20) }}
+          className="absolute whitespace-nowrap leading-[1.167] text-white"
+          style={{ left: u(1183), top: u(2482), fontSize: u(24) }}
         >
           <RiseText lines={editCopy} start={T.ipadText} />
         </p>
@@ -339,13 +339,24 @@ export default function Home() {
             two rows (Frame 126 / 127); each row's logos rise and sink together */}
         <h2
           data-reveal="clients"
-          className="absolute whitespace-nowrap font-medium italic leading-[1.15]"
-          style={{ left: u(447.5), top: u(3204), fontSize: u(26), color: panelText }}
+          className="absolute whitespace-nowrap font-medium leading-[1.15]"
+          style={{ left: u(434), top: u(3320), fontSize: u(26), color: panelText }}
         >
           <RiseText lines={clientsCopy} start={T.clients} />
         </h2>
-        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(PANEL.x), top: u(3315), width: u(PANEL.w) }} />
-        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3465), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
+        {/* after "Our Clients": a music note (Figma "Isolation_Mode") and a comma (Frame 129) */}
+        <span data-reveal="clients" className="q-ground absolute block" style={{ left: u(576), top: u(3331), width: u(19.6), height: u(26.1) }}>
+          <svg viewBox="0 0 19.56 26.14" fill="none" aria-hidden className="q-from-ground block size-full" style={{ "--d": `${T.clients + 100}ms` } as React.CSSProperties}>
+            <path d="M7.57 10.89L7.59 20.09C7.59 22.11 7.5 23.91 5.85 25.05C4.48 26 2.14 26.79 0.580003 25.41C-0.599997 24.36 0.200003 22.09 1.38 21.29C3.03 20.18 4.31 19.89 6.7 20.14V11.69V4.27L19.56 0L19.45 18.7C19.43 21.43 14.91 22.86 12.95 21.56C11.68 20.72 11.88 19 12.73 17.99C14.21 16.22 16.31 15.78 18.71 16.13L18.59 7.18L7.58 10.87L7.57 10.89ZM7.69 9.1L18.51 5.66L18.49 3.42L7.76 7.01L7.7 9.1H7.69Z" fill="#F0E6E6" />
+          </svg>
+        </span>
+        <span data-reveal="clients" className="q-ground absolute block" style={{ left: u(600), top: u(3332), width: u(13), height: u(23.3) }}>
+          <svg viewBox="0 0 13 24" fill="none" aria-hidden className="q-from-ground block size-full" style={{ "--d": `${T.clients + 200}ms` } as React.CSSProperties}>
+            <path d="M5.11695 20.6842L7.81942 7.54959C6.27787 8.26427 5.15501 8.62161 3.94651 8.09043C2.82363 7.59689 2.37641 5.86913 2.82365 4.95164C3.27089 4.03415 4.80945 3.38338 5.57071 3.84695C6.38907 4.3395 6.8338 4.73687 6.8338 6.78793C8.21358 5.35857 8.73293 4.09209 9.06599 2.65308L10.6115 3.25291L8.53988 11.7857L6.83377 20.4404C6.24379 20.537 5.95433 20.6166 5.11695 20.6939V20.6842Z" fill="#F0E6E6" />
+          </svg>
+        </span>
+        <LogoSwitcher group="logos" unit="var(--u)" className="absolute" style={{ left: u(PANEL.x), top: u(3423), width: u(PANEL.w) }} />
+        <p className="absolute text-center leading-snug opacity-60" style={{ left: u(PANEL.x), top: u(3560), width: u(PANEL.w), fontSize: u(13), color: panelText }}>
           {CLIENTS_NOTE}
         </p>
             </div>
@@ -415,7 +426,7 @@ export default function Home() {
           <p data-reveal="cue" data-cue="m-edit" className="text-lg leading-[1.15] text-white">
             <RiseText lines={editCopy} start={T.ipadText} />
           </p>
-          <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium italic leading-[1.15]">
+          <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium leading-[1.15]">
             <RiseText lines={clientsCopy} start={150} />
           </h2>
           <LogoSwitcher group="m-logos" unit="0.3px" />

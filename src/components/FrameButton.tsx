@@ -9,9 +9,9 @@ import type { ReactNode } from "react";
  * as in the component. On leaving it unbuilds in reverse.
  * The buttons link to sections of the same page (#contact …), which the page scrolls to.
  */
-export function FrameButton({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
+export function FrameButton({ href, children, className = "", style }: { href: string; children: ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <a href={href} className={`q-frame-btn inline-block leading-normal outline-none ${className}`}>
+    <a href={href} style={style} className={`q-frame-btn inline-block leading-normal outline-none ${className}`}>
       <span className="q-frame-btn__label">
         {children}
         <span aria-hidden className="q-frame-btn__frame">

@@ -3,12 +3,16 @@
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/asset";
 
-/** The recording is 900 × 1056; the iPad's screen takes exactly that shape (no white strip). */
-const VIDEO = { w: 900, h: 1056 };
-const BEZEL = 20; // design px
-const SCREEN_W = 562; // design px, as in the Figma mockup
-const SCREEN_H = (SCREEN_W * VIDEO.h) / VIDEO.w; // ≈ 659
-export const BODY = { w: SCREEN_W + 2 * BEZEL, h: SCREEN_H + 2 * BEZEL }; // ≈ 602 × 699
+/**
+ * The iPad has the Figma mockup's size ("image 7", 602 × 848). Its screen has the iPad's own
+ * proportions (834 × 1194), and so does the video (900 × 1288), so it fills the screen edge to edge.
+ */
+const VIDEO = { w: 900, h: 1288 };
+export const BODY = { w: 602, h: 848 }; // design px, as in Figma
+const BEZEL_X = 16; // design px
+const SCREEN_W = BODY.w - 2 * BEZEL_X; // 570
+const SCREEN_H = (SCREEN_W * VIDEO.h) / VIDEO.w; // ≈ 816
+const BEZEL_Y = (BODY.h - SCREEN_H) / 2; // ≈ 16
 
 /**
  * Captions that follow the recording: every element with data-cue="<id>" is shown (class q-in,
@@ -18,10 +22,12 @@ export type Cue = { id: string; from: number; to?: number };
 
 /**
  * A clean space-black iPad (replacing the Figma mockup template "image 7") playing the recording of
- * the Q player (public/video/ipad-demo-5.mp4): the conductor's 1 2 3 4 count on the oboe part and
+ * the Q player (public/video/ipad-demo-6.mp4): the conductor's 1 2 3 4 count on the oboe part and
  * edit mode with the colour palette. The recording's empty band under the top bar is taken out, so
  * the music sits right under the bar as on the iPad; the full frame is kept (the X and the bar's
  * borders), and the recorder's dashed outline in the last seconds is patched from a clean frame.
+ * Below the recorded area the rest of the page comes from the player display (new_player_display3),
+ * aligned to the recording, so the video has the full iPad page.
  *
  * The screen has exactly the recording's proportions, so the video fills it edge to edge. Every
  * time the iPad comes into view (in the scrolling panel) the video starts from the beginning and
@@ -109,14 +115,14 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
       <div
         className="absolute overflow-hidden bg-white"
         style={{
-          inset: `${(BEZEL / BODY.h) * 100}% ${(BEZEL / BODY.w) * 100}%`,
+          inset: `${(BEZEL_Y / BODY.h) * 100}% ${(BEZEL_X / BODY.w) * 100}%`,
           borderRadius: `${(3 / SCREEN_W) * 100}% / ${(3 / SCREEN_H) * 100}%`, // nearly square, so nothing of the video (the X, the pencil) is cut
         }}
       >
         <video
           ref={videoRef}
-          src={asset("/video/ipad-demo-5.mp4")}
-          poster={asset("/video/ipad-demo-5-poster.webp")}
+          src={asset("/video/ipad-demo-6.mp4")}
+          poster={asset("/video/ipad-demo-6-poster.webp")}
           muted
           loop
           playsInline

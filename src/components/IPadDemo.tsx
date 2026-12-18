@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/asset";
 
-/** The recording is 900 × 1060; the iPad's screen takes exactly that shape (no white strip). */
-const VIDEO = { w: 900, h: 1060 };
+/** The recording is 900 × 1056; the iPad's screen takes exactly that shape (no white strip). */
+const VIDEO = { w: 900, h: 1056 };
 const BEZEL = 20; // design px
 const SCREEN_W = 562; // design px, as in the Figma mockup
-const SCREEN_H = (SCREEN_W * VIDEO.h) / VIDEO.w; // ≈ 662
-export const BODY = { w: SCREEN_W + 2 * BEZEL, h: SCREEN_H + 2 * BEZEL }; // ≈ 602 × 702
+const SCREEN_H = (SCREEN_W * VIDEO.h) / VIDEO.w; // ≈ 659
+export const BODY = { w: SCREEN_W + 2 * BEZEL, h: SCREEN_H + 2 * BEZEL }; // ≈ 602 × 699
 
 /**
  * Captions that follow the recording: every element with data-cue="<id>" is shown (class q-in,
@@ -17,15 +17,15 @@ export const BODY = { w: SCREEN_W + 2 * BEZEL, h: SCREEN_H + 2 * BEZEL }; // ≈
 export type Cue = { id: string; from: number; to?: number };
 
 /**
- * A clean space-black iPad (replacing the Figma mockup template "image 7") playing the recorded
- * walkthrough of the Q player (public/video/ipad-demo-3.mp4, the screen recording at 2× speed with the
- * empty band under the top bar taken out, so the music starts right under it as on the iPad): the
- * 1 2 3 4 count-in, edit mode with the colour palette, then the library, where it stops.
+ * A clean space-black iPad (replacing the Figma mockup template "image 7") playing the recording of
+ * the Q player (public/video/ipad-demo-4.mp4): the conductor's 1 2 3 4 count on the oboe part and
+ * edit mode with the colour palette. The recording's empty band under the top bar and its edge
+ * outline are taken out, so the music sits right under the bar as on the iPad.
  *
  * The screen has exactly the recording's proportions, so the video fills it edge to edge. Every
  * time the iPad comes into view (in the scrolling panel) the video starts from the beginning and
- * plays once, stopping on the library; it pauses when the iPad leaves. `cues` show the captions
- * beside the iPad in step with the video. Muted, plays inline.
+ * loops; it pauses when the iPad leaves. `cues` show the captions beside the iPad in step with the
+ * video. Muted, plays inline.
  */
 export function IPadDemo({ className = "", style, cues = [] }: { className?: string; style?: React.CSSProperties; cues?: Cue[] }) {
   const deviceRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
           v.currentTime = 0;
           if (reduce) {
             // no motion: show the end state (the library) with every caption
-            v.currentTime = v.duration || 22.25;
+            v.currentTime = 5; // a frame in edit mode
             cues.forEach((c) => document.querySelectorAll<HTMLElement>(`[data-cue="${c.id}"]`).forEach((n) => n.classList.add("q-in")));
             return;
           }
@@ -114,12 +114,13 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
       >
         <video
           ref={videoRef}
-          src={asset("/video/ipad-demo-3.mp4")}
-          poster={asset("/video/ipad-demo-3-poster.webp")}
+          src={asset("/video/ipad-demo-4.mp4")}
+          poster={asset("/video/ipad-demo-4-poster.webp")}
           muted
+          loop
           playsInline
           preload="auto"
-          aria-label="Recording of the Q player: the 1 2 3 4 count-in on the oboe part, edit mode, then the library"
+          aria-label="Recording of the Q player: the conductor’s 1 2 3 4 count on the oboe part, then edit mode"
           className="absolute inset-0 size-full object-cover"
         />
       </div>

@@ -2,7 +2,7 @@
 import { asset } from "@/lib/asset";
 import { SiteNav, navItems } from "@/components/SiteNav";
 import { RiseText } from "@/components/RiseText";
-import { QMarkDraw, qMarkEnd } from "@/components/QMarkDraw";
+import { QMarkDraw, qMarkEnd, QMarkStatic } from "@/components/QMarkDraw";
 import { RevealOnView } from "@/components/RevealOnView";
 import { IPadDemo, type Cue } from "@/components/IPadDemo";
 import { LogoSwitcher } from "@/components/LogoSwitcher";
@@ -82,26 +82,25 @@ const queCopy = ["Que,", "play", "perfect."] as const;
 const helloWeAre = ["We are"] as const;
 const helloYourCue = ["your cue"] as const;
 const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
-// exactly as in Figma (incl. the spelling "togerther"); wraps inside its 273px box
-const rightCopy = ["The New tech. connecting", "all players togerther in one live system"] as const;
+const rightCopy = ["The live orchestra sheet system"] as const;
 /*
  * Each group starts when it scrolls into view (data-reveal + RevealOnView); the delays below are
  * counted from that moment. Groups already on screen when the page opens start right away.
  */
-const soundCopy = ["Sound to sheet tech,", "counting becomes easy"] as const;
-const editCopy = ["Edit mode"] as const;
+const soundCopy = ["Shows conductor\u2019s", "count, live on sheet"] as const;
+const editCopy = ["Edit easily"] as const;
 /*
- * The captions at the iPad follow its recording (public/video/ipad-demo-3.mp4, 2× speed): "Sound to
- * sheet tech…" from the moment the 1 2 3 4 count-in starts (the very start of the video), "Edit
- * mode" only while the video shows edit mode (the colour palette is open, 3.75 s – 21 s).
+ * The captions at the iPad follow its recording (public/video/ipad-demo-4.mp4): "Shows conductor’s
+ * count…" from the moment the 1 2 3 4 count starts (the very start of the video), "Edit easily"
+ * only while the video shows edit mode (the colour palette is open, 1.5 s – 13.1 s).
  */
 const ipadCues: Cue[] = [
   { id: "sound", from: 0 },
-  { id: "edit", from: 3.75, to: 21 },
+  { id: "edit", from: 1.5, to: 13.1 },
 ];
 const ipadCuesMobile: Cue[] = [
   { id: "m-sound", from: 0 },
-  { id: "m-edit", from: 3.75, to: 21 },
+  { id: "m-edit", from: 1.5, to: 13.1 },
 ];
 const clientsCopy = ["Our Clients"] as const;
 const T = {
@@ -113,12 +112,13 @@ const T = {
   iconStep: 70,
   iconsBack: 80, // scrolling back up to them: one after another in reverse order (right to left)
   iconOutStep: 45, // scrolling down past them: they go up one by one, left to right
-  // group "hello": "We are" rises, the big Q draws itself, the comma rises, then "your cue" and the bars
+  // group "hello": the heading rises from the ground piece by piece, left to right:
+  // "We are", the big Q (whole, with its curved tail), the comma, "your cue", the bars
   hello: 1200,
-  helloQ: 1400,
-  helloComma: qMarkEnd(1400) - 150,
-  helloCue: qMarkEnd(1400) - 50,
-  helloBars: qMarkEnd(1400) + 200,
+  helloQ: 1420,
+  helloComma: 1540,
+  helloCue: 1620,
+  helloBars: 1840,
   // group "stand"
   left: 200,
   leftLine: 850,
@@ -268,7 +268,9 @@ export default function Home() {
           <p aria-hidden className="absolute whitespace-nowrap font-medium leading-[1.167]" style={{ left: u(428), top: u(630), fontSize: u(84), color: panelText }}>
             <RiseText lines={helloWeAre} start={T.hello} step={110} />
           </p>
-          <QMarkDraw start={T.helloQ} className="absolute max-w-none" style={{ left: u(688), top: u(564), width: u(165.4), height: u(176.9) }} />
+          <span className="q-ground absolute block" style={{ left: u(688), top: u(564), width: u(165.4), height: u(176.9) }}>
+            <QMarkStatic className="q-from-ground block size-full max-w-none" style={{ "--d": `${T.helloQ}ms` } as React.CSSProperties} />
+          </span>
           <HelloComma className="absolute" style={{ left: u(868), top: u(707), width: u(31), height: u(55.7) }} />
           <p aria-hidden className="absolute whitespace-nowrap font-semibold leading-[1.167]" style={{ left: u(941), top: u(630), fontSize: u(84), color: panelText }}>
             <RiseText lines={helloYourCue} start={T.helloCue} step={110} />
@@ -283,31 +285,31 @@ export default function Home() {
           width={539}
           height={808}
           className="absolute max-w-none"
-          style={{ left: u(628), top: u(809), width: u(450.49), height: u(675.74) }}
+          style={{ left: u(628), top: u(1066), width: u(450.49), height: u(675.74) }}
         />
 
         <p
           data-reveal="stand"
           className="absolute whitespace-nowrap leading-[1.15]"
-          style={{ left: u(434.4), top: u(975.4), fontSize: u(20), color: panelText }}
+          style={{ left: u(434.4), top: u(1232.4), fontSize: u(20), color: panelText }}
         >
           <RiseText lines={leftCopy} start={T.left} />
         </p>
         {/* Left connector (Figma Vector 109 + 116): out from the stand under the text, down, then
             right into the iPad */}
-        <Rule reveal="stand" rev x={435} y={1034.5} w={293} delay={T.leftLine} dur={420} />
-        <Rule reveal="stand" x={436} y={1034.5} h={1159.5} delay={T.leftDown} dur={1500} />
-        <Rule reveal="stand" x={436} y={2194} w={141} delay={T.leftDown + 1500} dur={220} />
+        <Rule reveal="stand" rev x={435} y={1291.5} w={293} delay={T.leftLine} dur={420} />
+        <Rule reveal="stand" x={436} y={1291.5} h={1159.5} delay={T.leftDown} dur={1500} />
+        <Rule reveal="stand" x={436} y={2451} w={141} delay={T.leftDown + 1500} dur={220} />
 
         {/* Right connector (Figma Vector 114 + 115): out from the stand, down the right side,
             then left into the iPad; the text sits under its top line */}
-        <Rule reveal="stand" x={1001} y={1035} w={294} delay={T.rightLine} dur={420} />
-        <Rule reveal="stand" x={1294} y={1035} h={839} delay={T.rightDown} dur={1100} />
-        <Rule reveal="stand" rev x={1176} y={1874} w={119} delay={T.rightDown + 1100} dur={200} />
+        <Rule reveal="stand" x={1001} y={1292} w={294} delay={T.rightLine} dur={420} />
+        <Rule reveal="stand" x={1294} y={1292} h={839} delay={T.rightDown} dur={1100} />
+        <Rule reveal="stand" rev x={1176} y={2131} w={119} delay={T.rightDown + 1100} dur={200} />
         <p
           data-reveal="stand"
-          className="absolute leading-[1.15] tracking-[-0.02em]"
-          style={{ left: u(1021), top: u(1051), width: u(273), fontSize: u(20), color: panelText }}
+          className="absolute whitespace-nowrap leading-[1.15] tracking-[-0.02em]"
+          style={{ left: u(1017), top: u(1261), fontSize: u(20), color: panelText }}
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
@@ -319,8 +321,8 @@ export default function Home() {
         <p
           data-reveal="cue"
           data-cue="sound"
-          className="absolute whitespace-nowrap leading-[1.15] text-white"
-          style={{ left: u(329), top: u(2204), fontSize: u(20) }}
+          className="absolute leading-[1.15] text-white"
+          style={{ left: u(435), top: u(2459), width: u(163), fontSize: u(20) }}
         >
           <RiseText lines={soundCopy} start={T.ipadText} />
         </p>
@@ -328,7 +330,7 @@ export default function Home() {
           data-reveal="cue"
           data-cue="edit"
           className="absolute whitespace-nowrap leading-[1.15] text-white"
-          style={{ left: u(1199), top: u(1880), fontSize: u(20) }}
+          style={{ left: u(1199), top: u(2138), fontSize: u(20) }}
         >
           <RiseText lines={editCopy} start={T.ipadText} />
         </p>
@@ -385,7 +387,9 @@ export default function Home() {
           <div data-reveal="hello" role="heading" aria-level={2} aria-label="We are Q, your cue" className="flex flex-wrap items-end gap-x-2 text-4xl leading-[1.167]">
             <span aria-hidden className="font-medium"><RiseText lines={helloWeAre} start={T.hello} step={110} /></span>
             <span aria-hidden className="flex items-end">
-              <QMarkDraw start={T.helloQ} className="h-[2.1em] w-auto" />
+              <span className="q-ground block h-[2.1em] w-[1.95em]">
+                <QMarkStatic className="q-from-ground block size-full" style={{ "--d": `${T.helloQ}ms` } as React.CSSProperties} />
+              </span>
               <HelloComma className="mb-[-0.15em] h-[0.66em] w-[0.37em]" />
             </span>
             <span aria-hidden className="font-semibold"><RiseText lines={helloYourCue} start={T.helloCue} step={110} /></span>

@@ -24,7 +24,7 @@ The whole site is one page in a fixed frame (the 1728 × 1117 Figma frame, scale
 - `src/components/RiseText.tsx` — text whose words rise from the ground on load.
 - `src/components/FrameButton.tsx` + `SiteNav.tsx` — the tab buttons: on hover an open rectangle stroke builds around the label, edge by edge; a click scrolls to the section.
 - `src/components/SpreadIcons.tsx` — earlier landing version (side instruments cycling through spreads); not used on the page now.
-- `public/icons/*.svg`, `public/brand/*`, `public/photo/*` — assets exported from Figma. `music-stand-tablet-2.webp` is the cleaned-up stand, its tablet showing the new player display (perspective-matched).
+- `public/icons/*.svg`, `public/brand/*`, `public/photo/*` — assets exported from Figma. `music-stand-3.webp` is the orchestra music stand (cut out from the reference photo) with an iPad on its desk showing the player display, in the stand's perspective; 734 design px wide like the Figma stand.
 - Fonts (self-hosted via @fontsource): Brygada 1918 (incl. Medium Italic), Roboto, Doto.
 
 ## Live site

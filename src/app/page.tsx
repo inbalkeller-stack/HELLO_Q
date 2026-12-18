@@ -295,12 +295,12 @@ export default function Home() {
         </div>
 
         <img
-          src={asset("/photo/music-stand-tablet-2.webp")}
-          alt="A music stand holding a tablet that shows sheet music"
-          width={1078}
-          height={1616}
+          src={asset("/photo/music-stand-3.webp")}
+          alt="An orchestra music stand with an iPad on it showing the Q player"
+          width={1468}
+          height={2520}
           className="absolute max-w-none"
-          style={{ left: u(472), top: u(1027), width: u(734), height: u(1101) }}
+          style={{ left: u(472), top: u(1027), width: u(734), height: u(1260) }}
         />
 
         <p
@@ -447,10 +447,10 @@ export default function Home() {
             <RiseText lines={leftCopy} start={150} />
           </p>
           <img
-            src={asset("/photo/music-stand-tablet-2.webp")}
-            alt="A music stand holding a tablet that shows sheet music"
-            width={539}
-            height={808}
+            src={asset("/photo/music-stand-3.webp")}
+            alt="An orchestra music stand with an iPad on it showing the Q player"
+            width={1468}
+            height={2520}
             className="mx-auto h-auto w-4/5 max-w-sm"
           />
           <p data-reveal="m-right" className="text-lg leading-[1.15] tracking-[-0.02em]">

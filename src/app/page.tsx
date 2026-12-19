@@ -318,13 +318,14 @@ export default function Home() {
         </p>
         {/* Left connector (Figma Vector 109 + 116): out from the stand under the text, down, then
             right into the iPad */}
-        <Rule reveal="stand" rev x={435.2} y={1385.5} w={318.8} delay={T.leftLine} dur={420} />
+        {/* the lines meet the desk of our stand image at its edges (x 640 / 1049 at their heights) */}
+        <Rule reveal="stand" rev x={435.2} y={1385.5} w={204.8} delay={T.leftLine} dur={360} />
         <Rule reveal="stand" x={436} y={1260} h={680} delay={T.leftDown} dur={1000} />
         <Rule reveal="stand" x={436} y={1940} w={141} delay={T.leftDown + 1000} dur={220} />
 
         {/* Right connector (Figma Vector 114 + 115): out from the stand, down the right side,
             then left into the iPad; the text sits under its top line */}
-        <Rule reveal="stand" x={940} y={1210} w={354} delay={T.rightLine} dur={420} />
+        <Rule reveal="stand" x={1049} y={1210} w={245} delay={T.rightLine} dur={380} />
         <Rule reveal="stand" x={1294} y={1210} h={730} delay={T.rightDown} dur={1000} />
         <Rule reveal="stand" rev x={1176} y={1940} w={119} delay={T.rightDown + 1000} dur={200} />
         <p

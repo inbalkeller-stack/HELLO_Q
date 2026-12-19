@@ -9,7 +9,8 @@ import { teamMembers } from "@/components/teamData";
 /**
  * Our team (Figma NEW Q3 Frame 130). Each name has an instrument; the big icon beside the list
  * (the oboe in Figma, 1122, 3341, 59 × 241) shows the instrument of the name under the pointer
- * (or with keyboard focus): the old one sinks and the new one rises. Without hover it shows the oboe.
+ * (or with keyboard focus): the old one sinks and the new one rises. With no name hovered the slot
+ * is empty.
  */
 
 
@@ -31,12 +32,12 @@ const fit = (k: keyof typeof ICONS) => {
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
 export function TeamList({ color }: { color: string }) {
-  const [active, setActive] = useState(0);
-  const current = teamMembers[active].icon;
+  const [active, setActive] = useState(-1);
+  const current = active >= 0 ? teamMembers[active].icon : null;
   const kinds = Object.keys(ICONS) as (keyof typeof ICONS)[];
   return (
     <>
-      <ul onMouseLeave={() => setActive(0)}>
+      <ul onMouseLeave={() => setActive(-1)}>
         {teamMembers.map((m, i) => (
           <li
             key={m.name}
@@ -48,7 +49,7 @@ export function TeamList({ color }: { color: string }) {
               tabIndex={0}
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
-              onBlur={() => setActive(0)}
+              onBlur={() => setActive(-1)}
               className="inline-block cursor-default outline-none"
             >
               <RiseText lines={[m.name]} start={150} step={50} />
@@ -70,7 +71,7 @@ export function TeamList({ color }: { color: string }) {
             <img
               key={k}
               src={asset(`/icons/team-${k}.svg`)}
-              alt={on ? `${teamMembers[active].label} (${teamMembers[active].name.split(",")[0]})` : ""}
+              alt={on && active >= 0 ? `${teamMembers[active].label} (${teamMembers[active].name.split(",")[0]})` : ""}
               aria-hidden={!on}
               width={Math.round(w)}
               height={Math.round(h)}

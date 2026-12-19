@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- static export, plain SVG icons */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { RiseText } from "@/components/RiseText";
 import { teamMembers } from "@/components/teamData";
@@ -9,8 +9,9 @@ import { teamMembers } from "@/components/teamData";
 /**
  * Our team (Figma NEW Q3 Frame 130). Each name has an instrument; the big icon beside the list
  * (the oboe in Figma, 1122, 3341, 59 × 241) shows the instrument of the name under the pointer
- * (or with keyboard focus): the old one sinks and the new one rises. With no name hovered the slot
- * is empty.
+ * (or with keyboard focus): the old one sinks and the new one rises. Each row is a full-width band,
+ * and the icon also follows the row under a still pointer while the panel scrolls. With no row
+ * under the pointer the slot is empty.
  */
 
 
@@ -33,25 +34,49 @@ const u = (n: number) => `calc(var(--u) * ${n})`;
 
 export function TeamList({ color }: { color: string }) {
   const [active, setActive] = useState(-1);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // scrolling moves the rows under a still pointer: follow the row that is now under it
+  useEffect(() => {
+    const list = listRef.current;
+    const panel = list?.closest("[data-reveal-root]");
+    if (!list || !panel) return;
+    let x = -1;
+    let y = -1;
+    const onMove = (e: PointerEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+    };
+    const onScroll = () => {
+      if (x < 0) return;
+      const row = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-team-row]");
+      setActive(row && list.contains(row) ? Number(row.dataset.teamRow) : -1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    panel.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      panel.removeEventListener("scroll", onScroll);
+    };
+  }, []);
   const current = active >= 0 ? teamMembers[active].icon : null;
   const kinds = Object.keys(ICONS) as (keyof typeof ICONS)[];
   return (
     <>
-      <ul onMouseLeave={() => setActive(-1)}>
+      {/* each row is a full-width band across the panel (x 142–1587, 55.8 tall, the text in the
+          middle), so wherever the pointer is in the section, the row under it is "hovered" */}
+      <ul ref={listRef} onMouseLeave={() => setActive(-1)}>
         {teamMembers.map((m, i) => (
           <li
             key={m.name}
+            data-team-row={i}
             data-reveal={`team-${i}`}
-            className="absolute whitespace-nowrap leading-[1.15]"
-            style={{ left: u(435.4), top: u(3331 + 55.8 * i), fontSize: u(20), color }}
+            onMouseEnter={() => setActive(i)}
+            onMouseMove={() => setActive(i)}
+            className="absolute flex items-center whitespace-nowrap leading-[1.15]"
+            style={{ left: u(142), width: u(1445), top: u(3331 + 55.8 * i - 16.4), height: u(55.8), paddingLeft: u(293.4), fontSize: u(20), color }}
           >
-            <span
-              tabIndex={0}
-              onMouseEnter={() => setActive(i)}
-              onFocus={() => setActive(i)}
-              onBlur={() => setActive(-1)}
-              className="inline-block cursor-default outline-none"
-            >
+            <span tabIndex={0} onFocus={() => setActive(i)} onBlur={() => setActive(-1)} className="inline-block cursor-default outline-none">
               <RiseText lines={[m.name]} start={150} step={50} />
             </span>
           </li>

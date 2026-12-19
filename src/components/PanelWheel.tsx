@@ -9,6 +9,8 @@ const PANEL_TOP = 299;
 const MAX_LIFT = 195;
 /** Scroll distance (wheel / trackpad delta, px) that sends one instrument up. */
 const ICON_STEP = 32;
+/** However fast the scroll, the instruments leave (or come back) one at a time, this far apart (ms). */
+const ICON_BEAT = 75;
 
 /**
  * The page itself never scrolls (the frame is fixed); only the red panel does.
@@ -32,12 +34,23 @@ export function PanelWheel() {
     const icons = Array.from(document.querySelectorAll<HTMLElement>('main [data-reveal="icons"]')).filter(
       (el) => el.closest("main")?.classList.contains("md:block"),
     );
-    let gone = 0; // how many instruments have gone up
+    let want = 0; // how many instruments the scroll has sent up so far
+    let shown = 0; // how many have actually gone (they follow `want` one per ICON_BEAT)
     let acc = 0; // scroll not yet turned into a step
-    const setGone = (n: number) => {
-      gone = Math.max(0, Math.min(icons.length, n));
+    let beat = 0;
+    const tick = () => {
+      if (shown === want) {
+        beat = 0;
+        return;
+      }
+      shown += shown < want ? 1 : -1;
       root.classList.add("q-icons-gated");
-      icons.forEach((el, i) => el.classList.toggle("q-gone", i < gone));
+      icons.forEach((el, i) => el.classList.toggle("q-gone", i < shown));
+      beat = window.setTimeout(tick, ICON_BEAT);
+    };
+    const setGone = (n: number) => {
+      want = Math.max(0, Math.min(icons.length, n));
+      if (!beat) tick();
     };
     const pixels = (e: WheelEvent) => (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
 
@@ -48,15 +61,16 @@ export function PanelWheel() {
       // the gate: at the top of the panel the scroll moves the instruments first
       if (icons.length && window.innerWidth >= 768 && panel.scrollTop <= 0 && dy !== 0) {
         const goingDown = dy > 0;
-        if ((goingDown && gone < icons.length) || (!goingDown && gone > 0)) {
+        // hold the panel until every instrument has really gone (or, going up, come back)
+        if ((goingDown && (want < icons.length || shown < icons.length)) || (!goingDown && (want > 0 || shown > 0))) {
           e.preventDefault();
           if (Math.sign(acc) !== Math.sign(dy)) acc = 0;
           acc += dy;
           const steps = Math.trunc(acc / ICON_STEP);
           if (steps) {
             acc -= steps * ICON_STEP;
-            setGone(gone + steps);
-            if (gone === icons.length || gone === 0) acc = 0;
+            setGone(want + steps);
+            if (want === icons.length || want === 0) acc = 0;
           }
           return;
         }
@@ -83,7 +97,7 @@ export function PanelWheel() {
       const top = (e.currentTarget as HTMLElement).scrollTop;
       root.classList.toggle("q-scrolled", top > 40);
       // moved some other way (a tab, the keyboard): the instruments are gone too
-      if (top > 0 && gone < icons.length && window.innerWidth >= 768) setGone(icons.length);
+      if (top > 0 && want < icons.length && window.innerWidth >= 768) setGone(icons.length);
     };
 
     computeLift();
@@ -91,6 +105,7 @@ export function PanelWheel() {
     window.addEventListener("wheel", onWheel, { passive: false });
     panels.forEach((p) => p.addEventListener("scroll", onScroll, { passive: true }));
     return () => {
+      window.clearTimeout(beat);
       window.removeEventListener("resize", computeLift);
       window.removeEventListener("wheel", onWheel);
       panels.forEach((p) => p.removeEventListener("scroll", onScroll));

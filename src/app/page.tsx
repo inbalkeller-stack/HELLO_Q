@@ -32,11 +32,11 @@ const lineUp: readonly (readonly [string, string, number, number, number, number
   ["trumpet-q3-left", "Trumpet", 454, 342, 73.13, 73.45],
   ["clarinet", "Clarinet", 550, 349, 17.13, 56.91],
   ["trombone-q3", "Trombone", 604, 357, 108.96, 54.52],
-  ["flute-q4", "Flute", 728.1, 363.6, 49.1, 114.9],
+  ["flute-q3", "Flute", 728, 343, 49.1, 78.33],
   ["bassoon", "Bassoon", 814, 351, 35.4, 61.33],
   ["triangle", "Triangle", 914, 375, 41.99, 28.73],
   ["horn", "French horn", 1021, 366, 56.91, 53.04],
-  ["saxophone-q4", "Saxophone", 1110.2, 391.4, 52.5, 96.5],
+  ["saxophone-q3", "Saxophone", 1110, 362, 52.49, 65.75],
   ["oboe", "Oboe", 1199, 364, 13.26, 54.14],
   ["cello", "Cello", 1240, 355, 57.51, 82.8],
   ["baton", "Conductor's baton", 1312, 357, 4.97, 74.22],
@@ -111,7 +111,7 @@ const teamCopy = ["Our team"] as const;
 const team = teamMembers.map((m) => m.name);
 const careersCopy = ["No open positions at the moment. sign in to our newsletter so we stay friends!"] as const;
 /** Sections that already have content in the design; the tabs scroll to them where they are. */
-const placedSections = ["our-team", "careers", "contact"];
+const placedSections = ["our-team", "careers", "features"];
 const T = {
   // group "head"
   logo: 150,
@@ -250,7 +250,7 @@ export default function Home() {
         />
         <QueMark className="q-frame-lift absolute" style={{ left: u(205), top: u(219), width: u(75), fontSize: u(14.78) }} />
 
-        {/* Figma "Frame 122": Contact, Our team, Careers, Download now — 38px tall row at (1073, 253) */}
+        {/* Figma "Frame 122": Our team, Careers, Features, Download now — 38px tall row at (1073, 253) */}
         <div className="q-frame-lift absolute flex items-end" style={{ left: u(1073), top: u(253), height: u(38) }}>
           <SiteNav />
         </div>
@@ -336,6 +336,8 @@ export default function Home() {
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
 
+        {/* Features: the tab scrolls to the iPad */}
+        <div id="features" aria-label="Features" className="absolute scroll-mt-[calc(var(--u)*40)]" style={{ left: u(577), top: u(1806), width: u(602), height: u(1) }} />
         {/* iPad playing the recorded Q player (replaces the mockup template "image 7"); it drives
             the two captions below (ipadCues) */}
         <IPadDemo cues={ipadCues} className="absolute" style={{ left: u(577), top: u(1806), width: u(602) }} />
@@ -460,6 +462,7 @@ export default function Home() {
           <p data-reveal="cue" data-cue="m-sound" className="text-lg leading-[1.15] text-white">
             <RiseText lines={soundCopy} start={T.ipadText} />
           </p>
+          <div id="m-features" aria-label="Features" className="scroll-mt-4" />
           <IPadDemo cues={ipadCuesMobile} className="mx-auto w-full max-w-sm" />
           <p data-reveal="cue" data-cue="m-edit" className="text-lg leading-[1.15] text-white">
             <RiseText lines={editCopy} start={T.ipadText} />

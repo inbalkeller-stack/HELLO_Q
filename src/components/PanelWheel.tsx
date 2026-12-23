@@ -31,9 +31,16 @@ export function PanelWheel() {
       Array.from(document.querySelectorAll<HTMLElement>(".q-panel-scroll")).find((el) => el.getClientRects().length);
 
     // the desktop line-up, left to right
-    const icons = Array.from(document.querySelectorAll<HTMLElement>('main [data-reveal="icons"]')).filter(
+    // the desktop line-up, column by column (left to right); a column is both rows of one instrument
+    const cells = Array.from(document.querySelectorAll<HTMLElement>('main [data-reveal="icons"]')).filter(
       (el) => el.closest("main")?.classList.contains("md:block"),
     );
+    const cols = new Map<string, HTMLElement[]>();
+    cells.forEach((el) => {
+      const k = el.dataset.col ?? String(cols.size);
+      cols.set(k, [...(cols.get(k) ?? []), el]);
+    });
+    const icons = Array.from(cols.values()); // each entry: the cells of one column
     let want = 0; // how many instruments the scroll has sent up so far
     let shown = 0; // how many have actually gone (they follow `want` one per ICON_BEAT)
     let acc = 0; // scroll not yet turned into a step
@@ -45,7 +52,7 @@ export function PanelWheel() {
       }
       shown += shown < want ? 1 : -1;
       root.classList.add("q-icons-gated");
-      icons.forEach((el, i) => el.classList.toggle("q-gone", i < shown));
+      icons.forEach((col, i) => col.forEach((el) => el.classList.toggle("q-gone", i < shown)));
       beat = window.setTimeout(tick, ICON_BEAT);
     };
     const setGone = (n: number) => {
@@ -110,7 +117,7 @@ export function PanelWheel() {
       window.removeEventListener("wheel", onWheel);
       panels.forEach((p) => p.removeEventListener("scroll", onScroll));
       root.classList.remove("q-scrolled", "q-icons-gated");
-      icons.forEach((el) => el.classList.remove("q-gone"));
+      icons.forEach((col) => col.forEach((el) => el.classList.remove("q-gone")));
     };
   }, []);
   return null;

@@ -164,11 +164,11 @@ main .q-panel-scroll { transition: top 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .q-team-icon.is-on { transform: none; }
 .q-js [data-reveal]:not(.q-in) .q-team-icon.is-on { transform: translateY(115%); }
 
-/* The form's V button (ContactForm): hover lets a light fill start to rise into the box; a click
+/* The form's V button (ContactForm): on hover the box fills white (Figma "V HOVER" Variant2); a click
    fills it, the V turns dark, flies up out of the box and drops back in from below. */
 .q-send { position: relative; overflow: hidden; }
 .q-send::before { content: ""; position: absolute; inset: 0; background: #f0e6e6; transform: translateY(101%); transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-.q-send:hover::before, .q-send:focus-visible::before { transform: translateY(82%); }
+.q-send:hover::before, .q-send:focus-visible::before { transform: none; background: #fff; }
 .q-send.is-sent::before { animation: q-send-fill 1400ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .q-send__v { position: relative; display: inline-block; }
 .q-send.is-sent .q-send__v { animation: q-send-v 1400ms cubic-bezier(0.5, 0, 0.3, 1); }

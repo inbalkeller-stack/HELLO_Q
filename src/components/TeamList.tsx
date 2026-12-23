@@ -8,7 +8,7 @@ import { teamMembers } from "@/components/teamData";
 
 /**
  * Our team (Figma NEW Q3 Frame 130). Each name has an instrument; the big icon beside the list
- * (the oboe in Figma, 1122, 3341, 59 × 241) shows the instrument of the name under the pointer
+ * (the oboe in Figma, 1122, 3987.5, 59 × 241) shows the instrument of the name under the pointer
  * (or with keyboard focus): the old one sinks and the new one rises. Each row is a full-width band,
  * and the icon also follows the row under a still pointer while the panel scrolls. With no row
  * under the pointer the slot is empty.
@@ -23,7 +23,7 @@ const ICONS = {
   flute: { w: 76, h: 121 },
   tuba: { w: 52, h: 80 },
 } as const;
-const SLOT = { cx: 1151.5, bottom: 3582, w: 160, h: 241 };
+const SLOT = { cx: 1151.5, bottom: 4228.4, w: 160, h: 241 };
 const fit = (k: keyof typeof ICONS) => {
   const { w, h } = ICONS[k];
   const s = Math.min(SLOT.w / w, SLOT.h / h);
@@ -74,7 +74,7 @@ export function TeamList({ color }: { color: string }) {
             onMouseEnter={() => setActive(i)}
             onMouseMove={() => setActive(i)}
             className="absolute flex items-center whitespace-nowrap leading-[1.15]"
-            style={{ left: u(142), width: u(1445), top: u(3331 + 55.8 * i - 16.4), height: u(55.8), paddingLeft: u(293.4), fontSize: u(20), color }}
+            style={{ left: u(142), width: u(1445), top: u(3962 + 55.8 * i - 16.4), height: u(55.8), paddingLeft: u(293.4), fontSize: u(20), color }}
           >
             <span tabIndex={0} onFocus={() => setActive(i)} onBlur={() => setActive(-1)} className="inline-block cursor-default outline-none">
               <RiseText lines={[m.name]} start={150} step={50} />

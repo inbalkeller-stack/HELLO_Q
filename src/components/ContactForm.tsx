@@ -8,7 +8,7 @@ import { useState } from "react";
  * 26, placeholders #B0A5A5, letter spacing -4%. On desktop the boxes keep their Figma positions
  * (relative to y 4095); on mobile they stack.
  *
- * The V button animates (hover: a light fill starts to rise; click: it fills, the V flies up and drops
+ * The V button animates (hover: it fills white, as Figma's "V HOVER" variant; click: the V flies up and drops
  * back in, the fields clear) so the visitor sees the message "go". This is a student concept site with
  * no server, so nothing is actually delivered, and a small note under the form says so.
  */
@@ -37,7 +37,7 @@ export function ContactForm({ mobile = false }: { mobile?: boolean }) {
         </div>
         <div className="flex gap-3">
           <textarea aria-label="Message" name="message" placeholder="What’s on your jam?|" rows={3} className={`${box} min-w-0 flex-1 resize-none p-2`} />
-          <button type="submit" aria-label="Send" onAnimationEnd={() => setFlying(0)} className={`${box} ${sendClass} w-16 text-[#b0a5a5] hover:text-[#f0e6e6]`}>
+          <button type="submit" aria-label="Send" onAnimationEnd={() => setFlying(0)} className={`${box} ${sendClass} w-16 text-[#b0a5a5]`}>
             {V}
           </button>
         </div>
@@ -71,18 +71,18 @@ export function ContactForm({ mobile = false }: { mobile?: boolean }) {
         name="message"
         placeholder="What’s on your jam?|"
         className={`${box} absolute resize-none`}
-        style={{ left: u(436), top: u(99), width: u(716), height: u(113), padding: `${u(13.5)} ${u(7.3)}`, ...f }}
+        style={{ left: u(436), top: u(113), width: u(716), height: u(113), padding: `${u(13.5)} ${u(7.3)}`, ...f }}
       />
       <button
         type="submit"
         aria-label="Send"
         onAnimationEnd={() => setFlying(0)}
-        className={`${box} ${sendClass} absolute text-[#b0a5a5] transition-colors hover:text-[#f0e6e6]`}
-        style={{ left: u(1165), top: u(99), width: u(129), height: u(113), ...f }}
+        className={`${box} ${sendClass} absolute text-[#b0a5a5]`}
+        style={{ left: u(1165), top: u(113), width: u(129), height: u(113), ...f }}
       >
         {V}
       </button>
-      <p role="status" className="absolute opacity-70" style={{ left: u(436), top: u(226), fontSize: u(14), color: "#f0e6e6", letterSpacing: 0 }}>
+      <p role="status" className="absolute opacity-70" style={{ left: u(436), top: u(240), fontSize: u(14), color: "#f0e6e6", letterSpacing: 0 }}>
         {note}
       </p>
     </form>

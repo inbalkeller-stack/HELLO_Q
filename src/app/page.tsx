@@ -319,7 +319,7 @@ export default function Home() {
         {/* Left connector (Figma Vector 109 + 116): out from the stand under the text, down, then
             right into the iPad */}
         {/* as in Figma, the lines run over the desk to the tablet on it (its edges: x 752 / 949 at their heights) */}
-        <Rule reveal="stand" rev x={435.2} y={1385.5} w={316.8} delay={T.leftLine} dur={420} />
+        <Rule reveal="stand" rev x={435.2} y={1385} w={316.8} delay={T.leftLine} dur={420} />
         <Rule reveal="stand" x={436} y={1260} h={680} delay={T.leftDown} dur={1000} />
         <Rule reveal="stand" x={436} y={1940} w={141} delay={T.leftDown + 1000} dur={220} />
 

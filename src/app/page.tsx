@@ -94,17 +94,17 @@ const rightCopy = ["The live orchestra", "sheet system"] as const;
 const soundCopy = ["Shows conductor\u2019s", "count, live on sheet"] as const;
 const editCopy = ["Edit easily"] as const;
 /*
- * The captions at the iPad follow its recording (public/video/ipad-demo-7.mp4): "Shows conductor’s
- * count…" from the moment the 1 2 3 4 count starts (the very start of the video), "Edit easily"
- * only while the video shows edit mode (the colour palette is open, 4.75 s – 29.25 s).
+ * The captions at the iPad follow its recording (public/video/ipad-demo-8.mp4): "Shows conductor’s
+ * count…" from the moment the 1 2 3 4 count starts (20 s), "Edit easily"
+ * only while the video shows edit mode (the colour palette is open, 24 s – 28 s).
  */
 const ipadCues: Cue[] = [
-  { id: "sound", from: 0 },
-  { id: "edit", from: 4.75, to: 29.25 },
+  { id: "sound", from: 20 },
+  { id: "edit", from: 24, to: 28 },
 ];
 const ipadCuesMobile: Cue[] = [
-  { id: "m-sound", from: 0 },
-  { id: "m-edit", from: 4.75, to: 29.25 },
+  { id: "m-sound", from: 20 },
+  { id: "m-edit", from: 24, to: 28 },
 ];
 const clientsCopy = ["Our Clients"] as const;
 // Figma NEW Q3: the team list (Frame 130) and the careers line, Brygada Medium 26

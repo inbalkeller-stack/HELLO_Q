@@ -22,16 +22,18 @@ export type Cue = { id: string; from: number; to?: number };
 
 /**
  * A clean space-black iPad (replacing the Figma mockup template "image 7") playing the recording of
- * the Q player (public/video/ipad-demo-7.mp4): the conductor's 1 2 3 4 count on the oboe part, then
- * edit mode with the colour palette and a red mark on the sheet. The recording shows the page from
- * the top; the last lines of the page below it come from the player display (new_player_display3,
- * the same page), aligned to it, so the video has the iPad's full page. The recorder's dashed
- * outline in the last second is patched from a clean frame.
+ * the Q player (public/video/ipad-demo-8.mp4): the Q opening, "Where do you belong?", choosing the
+ * wind and the instrument, the oboe part with Start and the conductor's 1 2 3 4 count, edit mode,
+ * the library, and back to the part.
  *
- * The screen has exactly the video's proportions, so it fills the screen edge to edge. Every time the
- * iPad comes into view (in the scrolling panel) the video starts from the beginning and loops; it
- * pauses when the iPad leaves. `cues` show the captions beside the iPad in step with the video.
- * Muted, plays inline.
+ * The video has the iPad screen's proportions (834 × 1194): the opening and choice screens are scaled
+ * to fill it (only plain white at the sides is trimmed); on the part, the last lines of the page come
+ * from the player display (new_player_display3, the same page), aligned to it; the library panel
+ * grows in its empty middle. The recorder's frame and dashed outline are cleaned off.
+ *
+ * Every time the iPad comes into view (in the scrolling panel) the video starts from the beginning and
+ * loops; it pauses when the iPad leaves. `cues` show the captions beside the iPad in step with the
+ * video. Muted, plays inline.
  */
 export function IPadDemo({ className = "", style, cues = [] }: { className?: string; style?: React.CSSProperties; cues?: Cue[] }) {
   const deviceRef = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
           v.currentTime = 0;
           if (reduce) {
             // no motion: show the end state (the library) with every caption
-            v.currentTime = 20; // a frame in edit mode
+            v.currentTime = 25; // a frame in edit mode
             cues.forEach((c) => document.querySelectorAll<HTMLElement>(`[data-cue="${c.id}"]`).forEach((n) => n.classList.add("q-in")));
             return;
           }
@@ -120,13 +122,13 @@ export function IPadDemo({ className = "", style, cues = [] }: { className?: str
       >
         <video
           ref={videoRef}
-          src={asset("/video/ipad-demo-7.mp4")}
-          poster={asset("/video/ipad-demo-7-poster.webp")}
+          src={asset("/video/ipad-demo-8.mp4")}
+          poster={asset("/video/ipad-demo-8-poster.webp")}
           muted
           loop
           playsInline
           preload="auto"
-          aria-label="Recording of the Q player: the conductor’s 1 2 3 4 count on the oboe part, then edit mode with a red mark"
+          aria-label="Recording of the Q player: choosing the instrument, the conductor’s 1 2 3 4 count on the oboe part, edit mode and the library"
           className="absolute inset-0 size-full object-cover"
         />
       </div>

@@ -11,7 +11,7 @@ import { teamMembers } from "@/components/teamData";
  * (the oboe in Figma, 1122, 3987.5, 59 × 241) shows the instrument of the name under the pointer
  * (or with keyboard focus): the old one sinks and the new one rises. Each row is a full-width band,
  * and the icon also follows the row under a still pointer while the panel scrolls. With no row
- * under the pointer the slot is empty.
+ * under the pointer, the instrument changes by itself every 2.5 s, person after person.
  */
 
 
@@ -33,8 +33,14 @@ const fit = (k: keyof typeof ICONS) => {
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
 export function TeamList({ color }: { color: string }) {
-  const [active, setActive] = useState(-1);
+  const [active, setActive] = useState(-1); // the row under the pointer (or focused), -1 = none
+  const [auto, setAuto] = useState(0); // otherwise the instrument changes by itself every 2.5 s
   const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const t = window.setInterval(() => setAuto((a) => (a + 1) % teamMembers.length), 2500);
+    return () => window.clearInterval(t);
+  }, []);
+  const shown = active >= 0 ? active : auto;
 
   // scrolling moves the rows under a still pointer: follow the row that is now under it
   useEffect(() => {
@@ -59,7 +65,7 @@ export function TeamList({ color }: { color: string }) {
       panel.removeEventListener("scroll", onScroll);
     };
   }, []);
-  const current = active >= 0 ? teamMembers[active].icon : null;
+  const current = teamMembers[shown].icon;
   const kinds = Object.keys(ICONS) as (keyof typeof ICONS)[];
   return (
     <>
@@ -96,7 +102,7 @@ export function TeamList({ color }: { color: string }) {
             <img
               key={k}
               src={asset(`/icons/team-${k}.svg`)}
-              alt={on && active >= 0 ? `${teamMembers[active].label} (${teamMembers[active].name.split(",")[0]})` : ""}
+              alt={on ? `${teamMembers[shown].label} (${teamMembers[shown].name.split(",")[0]})` : ""}
               aria-hidden={!on}
               width={Math.round(w)}
               height={Math.round(h)}

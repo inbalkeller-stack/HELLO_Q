@@ -8,6 +8,7 @@ import { TeamList } from "@/components/TeamList";
 import { teamMembers } from "@/components/teamData";
 import { ContactForm } from "@/components/ContactForm";
 import { StandScreen, type Cue } from "@/components/StandScreen";
+import { PlayerPrototype } from "@/components/PlayerPrototype";
 import { LogoSwitcher } from "@/components/LogoSwitcher";
 import { PanelWheel } from "@/components/PanelWheel";
 
@@ -341,6 +342,9 @@ export default function Home() {
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>
 
+        {/* the playable prototype of the player (Figma "new player display3"), where the lines end */}
+        <PlayerPrototype className="absolute" style={{ left: u(591.6), top: u(1938.6), width: u(562.6) }} />
+
         <p
           data-reveal="cue"
           data-cue="sound"
@@ -469,6 +473,7 @@ export default function Home() {
           <p data-reveal="cue" data-cue="m-edit" className="text-lg leading-[1.15] text-white">
             <RiseText lines={editCopy} start={T.ipadText} />
           </p>
+          <PlayerPrototype className="relative mx-auto w-full max-w-sm" />
           <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium leading-[1.15]">
             <RiseText lines={clientsCopy} start={150} />
           </h2>

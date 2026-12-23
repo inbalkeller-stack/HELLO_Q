@@ -170,8 +170,8 @@ export function StandScreen({ className = "", style, imgClassName = "", cues = [
       >
         <video
           ref={videoRef}
-          src={asset("/video/ipad-demo-9.mp4")}
-          poster={asset("/video/ipad-demo-9-poster.webp")}
+          src={asset("/video/ipad-demo-10.mp4")}
+          poster={asset("/video/ipad-demo-10-poster.webp")}
           muted
           loop
           playsInline

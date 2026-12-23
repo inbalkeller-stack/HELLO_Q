@@ -52,7 +52,7 @@ const CLIENTS_NOTE =
   "Student concept project. Orchestra logos are shown for illustration only; these orchestras are not clients of, or affiliated with, Q.";
 const panelText = "#f0e6e6";
 const PANEL = { x: 142, y: 299, w: 1444.69 };
-const HERO_H = 5430; // the Figma panel: 299 + 5131; the remaining section follows inside the panel
+const HERO_H = 5250; // the panel ends just under its closing line of icons (Figma group 15: y 5087–5208)
 
 /**
  * Thin callout line, positioned by its centre line like the Figma vector. On load it is drawn
@@ -95,7 +95,7 @@ const rightCopy = ["The live orchestra", "sheet system"] as const;
 const soundCopy = ["Shows conductor\u2019s", "count, live on sheet"] as const;
 const editCopy = ["Edit easily"] as const;
 /*
- * The captions at the iPad follow its recording (public/video/ipad-demo-9.mp4): "Shows conductor’s
+ * The captions at the iPad follow its recording (public/video/ipad-demo-10.mp4): "Shows conductor’s
  * count…" from the moment the 1 2 3 4 count starts (20 s), "Edit easily"
  * only while the video shows edit mode (the colour palette is open, 24 s – 28 s).
  */
@@ -220,8 +220,7 @@ function Sections({ prefix = "" }: { prefix?: string }) {
           key={item.id}
           id={`${prefix}${item.id}`}
           aria-labelledby={`${prefix}${item.id}-title`}
-          style={i === rest.length - 1 ? { minHeight: "100svh" } : undefined}
-          className="scroll-mt-4 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*40)]"
+                    className="scroll-mt-4 py-14 md:min-h-[calc(var(--u)*480)] md:scroll-mt-[calc(var(--u)*40)]"
         >
           <h2 id={`${prefix}${item.id}-title`} className="sr-only">
             {item.label}
@@ -273,22 +272,20 @@ export default function Home() {
           <div className="relative" style={{ height: u(HERO_H - PANEL.y) }}>
             <div className="absolute" style={{ left: u(-PANEL.x), top: u(-PANEL.y), width: u(1728), height: u(HERO_H) }}>
 
-        {/* the line-up: two rows (the second 76px lower), the scroll sends them up column by column */}
-        {[0, 76].map((dy, row) =>
-          lineUp.map(([file, label, x, y, w, h], i) => (
-            <span key={`${row}-${i}`} data-reveal="icons" data-col={i} className="q-ground absolute" style={{ left: u(x), top: u(y + dy), width: u(w), height: u(h) }}>
-              <img
-                src={asset(`/icons/${file}.svg`)}
-                alt={row ? "" : label}
-                aria-hidden={row ? true : undefined}
-                width={Math.ceil(w)}
-                height={Math.ceil(h)}
-                className="q-from-ground block size-full max-w-none"
-                style={{ "--d": `${T.icons + T.iconStep * i + row * 60}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms` } as React.CSSProperties}
-              />
-            </span>
-          )),
-        )}
+        {/* the line-up (one row, as in Figma), the scroll sends it up icon by icon */}
+        {lineUp.map(([file, label, x, y, w, h], i) => (
+          <span key={i} data-reveal="icons" data-col={i} className="q-ground absolute" style={{ left: u(x), top: u(y), width: u(w), height: u(h) }}>
+            <img
+              src={asset(`/icons/${file}.svg`)}
+              alt={label}
+              width={Math.ceil(w)}
+              height={Math.ceil(h)}
+              className="q-from-ground block size-full max-w-none"
+              style={{ "--d": `${T.icons + T.iconStep * i}ms`, "--dr": `${T.iconsBack + T.iconStep * (lineUp.length - 1 - i)}ms` } as React.CSSProperties}
+            />
+          </span>
+        ))}
+        <section id="download" aria-label="Download now" className="absolute scroll-mt-[calc(var(--u)*40)]" style={{ left: 0, top: u(5087), width: u(1728), height: u(122) }} />
         {/* the closing line-up at the bottom of the panel (Figma Group 15: the same row without the last clarinet, 30 right, 4750 down) */}
         {lineUp.filter(([, , x]) => x < 1500).map(([file, , x, y, w, h], i) => (
           <span key={`end-${i}`} data-reveal="end-icons" aria-hidden className="q-ground absolute" style={{ left: u(x + 30), top: u(y + 4750), width: u(w), height: u(h) }}>
@@ -404,7 +401,7 @@ export default function Home() {
         {/* the photo (Figma "Gemini_Generated_Image…", 716 × 477) */}
         <div data-reveal="photo" className="q-ground absolute" style={{ left: u(498), top: u(4448), width: u(716), height: u(477) }}>
           <img
-            src={asset("/photo/player-on-stand.webp")}
+            src={asset("/photo/player-on-stand-2x.webp")}
             alt="A violinist playing from the Q player on a tablet on the music stand"
             width={716}
             height={477}
@@ -414,7 +411,6 @@ export default function Home() {
         </div>
             </div>
           </div>
-          <Sections />
         </div>
         </div>
       </main>
@@ -501,7 +497,7 @@ export default function Home() {
               ))}
             </ul>
           </section>
-          <img src={asset("/photo/player-on-stand.webp")} alt="A violinist playing from the Q player on a tablet on the music stand" width={716} height={477} loading="lazy" className="mt-8 h-auto w-full" />
+          <img src={asset("/photo/player-on-stand-2x.webp")} alt="A violinist playing from the Q player on a tablet on the music stand" width={716} height={477} loading="lazy" className="mt-8 h-auto w-full" />
         </div>
           <Sections prefix="m-" />
         </div>

@@ -7,7 +7,7 @@ import { RevealOnView } from "@/components/RevealOnView";
 import { TeamList } from "@/components/TeamList";
 import { teamMembers } from "@/components/teamData";
 import { ContactForm } from "@/components/ContactForm";
-import { StandScreen, type Cue } from "@/components/StandScreen";
+import { StandScreen } from "@/components/StandScreen";
 import { PlayerPrototype } from "@/components/PlayerPrototype";
 import { LogoSwitcher } from "@/components/LogoSwitcher";
 import { PanelWheel } from "@/components/PanelWheel";
@@ -79,7 +79,7 @@ function Rule({ x, y, w = 0, h = 0, delay, dur, reveal, rev = false }: { x: numb
  * out of the ground left to right; "We are Q, your cue" rises; then beside the music stand the
  * left text rises word by word and its line is drawn out from the stand, then down toward the
  * iPad; the right line is drawn out from the stand and down, and the right text rises. The two
- * captions at the iPad follow its video (see ipadCues).
+ * captions beside the iPad show as they come into view.
  */
 const queCopy = ["Que,", "play", "perfect."] as const;
 // The heading (Figma: "We are" + the Q mark + a comma + "your cue" + two bars)
@@ -94,19 +94,6 @@ const rightCopy = ["The live orchestra", "sheet system"] as const;
  */
 const soundCopy = ["Shows conductor\u2019s", "count, live on sheet"] as const;
 const editCopy = ["Edit easily"] as const;
-/*
- * The captions at the iPad follow its recording (public/video/ipad-demo-10.mp4): "Shows conductor’s
- * count…" from the moment the 1 2 3 4 count starts (20 s), "Edit easily"
- * only while the video shows edit mode (the colour palette is open, 24 s – 28 s).
- */
-const ipadCues: Cue[] = [
-  { id: "sound", from: 20 },
-  { id: "edit", from: 24, to: 28 },
-];
-const ipadCuesMobile: Cue[] = [
-  { id: "m-sound", from: 20 },
-  { id: "m-edit", from: 24, to: 28 },
-];
 const clientsCopy = ["Our Clients"] as const;
 // Figma NEW Q3: the team list (Frame 130) and the careers line, Brygada Medium 26
 const teamCopy = ["Our team"] as const;
@@ -310,9 +297,9 @@ export default function Home() {
         </div>
 
         {/* Features: the tab scrolls to the stand. The recording plays on the stand's tablet and
-            drives the two captions (ipadCues) */}
+            */}
         <div id="features" aria-label="Features" className="absolute scroll-mt-[calc(var(--u)*40)]" style={{ left: u(472), top: u(1053), width: u(734), height: u(1) }} />
-        <StandScreen cues={ipadCues} className="absolute" style={{ left: u(472), top: u(1053), width: u(734) }} />
+        <StandScreen cues={[]} className="absolute" style={{ left: u(472), top: u(1053), width: u(734) }} />
 
         <p
           data-reveal="stand"
@@ -344,15 +331,13 @@ export default function Home() {
 
         <p
           data-reveal="cue"
-          data-cue="sound"
           className="absolute leading-[1.167] tracking-[-0.03em] text-white"
-          style={{ left: u(435), top: u(2009), width: u(163), fontSize: u(24) }}
+          style={{ left: u(435), top: u(2009), width: u(136), fontSize: u(24) }}
         >
           <RiseText lines={soundCopy} start={T.ipadText} />
         </p>
         <p
           data-reveal="cue"
-          data-cue="edit"
           className="absolute whitespace-nowrap leading-[1.167] tracking-[-0.02em] text-white"
           style={{ left: u(1183), top: u(1960), fontSize: u(24) }}
         >
@@ -459,17 +444,17 @@ export default function Home() {
             <RiseText lines={leftCopy} start={150} />
           </p>
           <div id="m-features" aria-label="Features" className="scroll-mt-4" />
-          <StandScreen cues={ipadCuesMobile} className="relative mx-auto w-4/5 max-w-sm" />
+          <StandScreen cues={[]} className="relative mx-auto w-4/5 max-w-sm" />
           <p data-reveal="m-right" className="text-lg leading-[1.15] tracking-[-0.02em]">
             <RiseText lines={rightCopy} start={150} step={60} />
           </p>
-          <p data-reveal="cue" data-cue="m-sound" className="text-lg leading-[1.15] text-white">
+          <p data-reveal="cue" className="text-lg leading-[1.15] text-white">
             <RiseText lines={soundCopy} start={T.ipadText} />
           </p>
-          <p data-reveal="cue" data-cue="m-edit" className="text-lg leading-[1.15] text-white">
+          <p data-reveal="cue" className="text-lg leading-[1.15] text-white">
             <RiseText lines={editCopy} start={T.ipadText} />
           </p>
-          <PlayerPrototype className="relative mx-auto w-full max-w-sm" />
+          <PlayerPrototype className="relative mx-auto my-6 w-[86%] max-w-sm" />
           <h2 data-reveal="m-clients" className="mt-8 text-2xl font-medium leading-[1.15]">
             <RiseText lines={clientsCopy} start={150} />
           </h2>

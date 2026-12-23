@@ -85,6 +85,12 @@ export function TeamList({ color }: { color: string }) {
             <span tabIndex={0} onFocus={() => setActive(i)} onBlur={() => setActive(-1)} className="inline-block cursor-default outline-none">
               <RiseText lines={[m.name]} start={150} step={50} />
             </span>
+            {/* hovered: a line under the name runs out to the instrument icon */}
+            <span
+              aria-hidden
+              className={`q-team-line pointer-events-none absolute${active === i ? " is-on" : ""}`}
+              style={{ left: u(293.4), top: `calc(50% + ${u(15)})`, width: u(SLOT.cx - fit(m.icon as keyof typeof ICONS).w / 2 - 28 - 435), height: u(1.5), background: color }}
+            />
           </li>
         ))}
       </ul>

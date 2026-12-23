@@ -6,37 +6,26 @@ import { asset } from "@/lib/asset";
 
 /**
  * A playable prototype of the Q player (Figma "new player display3", 562.6 × 805.4, the same page as
- * public/photo/player-display.webp, 834 × 1194). Everything below is in the display's own pixels; the
- * stage is scaled to the box it is given.
+ * public/photo/player-display.webp, 834 × 1194), in an iPad that fills the Figma box. Everything below is in the display's own
+ * pixels; the stage is scaled to the box it is given.
  *
- * - Start: the 1 2 3 4 count-in on the first bar (the 27-bar rest), then the music "plays": the bar
- *   being played is lit and a playhead runs through it, bar by bar down the page, while the bar
- *   number in the top bar counts. At the end the Start button comes back.
+ * - Start, as in the app's recording: the button fades, the first bar's 27-bar rest turns into the
+ *   conductor's count, four numbered beats on the staff line with the current beat red, ≈ 0.95 s a
+ *   beat; each time the count comes round to 1 the bar number in the top bar goes up. After the 27
+ *   bars of rest the page is back as it was and Start returns.
  * - The pencil turns edit mode on (its cell turns black, as in the app): pick a colour or the eraser
  *   on the right and draw on the sheet.
  * - Nothing is kept: the drawings live only in this page, so every refresh starts clean.
  */
 const W = 834;
 const H = 1194;
-const BEAT = 520; // ms (≈ 115 bpm)
-const BAR = BEAT * 4;
-
-/** Systems: staff top / bottom line (y) and barlines (x, first = where the bar starts), by eye. */
-const SYSTEMS: { top: number; bottom: number; bars: number[] }[] = [
-  { top: 81, bottom: 112, bars: [135, 276.5, 340, 400, 464, 532, 615, 696, 782] },
-  { top: 184, bottom: 215, bars: [60, 207, 315, 422, 482, 597, 782] },
-  { top: 286, bottom: 318, bars: [60, 212, 388, 584, 782] },
-  { top: 382, bottom: 414, bars: [60, 218, 422, 544, 698, 782] },
-  { top: 492, bottom: 522, bars: [60, 232, 394, 506, 604, 734, 782] },
-  { top: 600, bottom: 632, bars: [60, 213.5, 366.5, 525, 579, 659, 782] },
-  { top: 698, bottom: 728, bars: [60, 232.5, 356.5, 540, 659, 782] },
-  { top: 794, bottom: 824, bars: [60, 219, 386.5, 456, 559, 672.5, 727.5, 782] },
-  { top: 894, bottom: 925, bars: [60, 170, 260, 337.5, 415, 531.5, 696.5, 784] },
-  { top: 986, bottom: 1018, bars: [60, 227.5, 314, 484, 627.5, 782] },
-  { top: 1080, bottom: 1111, bars: [60, 107.5, 165, 218.5, 288.5, 387.5, 441.5, 550, 592.5, 685, 782] },
-];
-/** Every bar in order: x from / to and its staff (the first bar is the count-in). */
-const BARS = SYSTEMS.flatMap((s) => s.bars.slice(0, -1).map((x, i) => ({ x0: x, x1: s.bars[i + 1], top: s.top, bottom: s.bottom })));
+const BEAT = 950; // ms, measured from the recording
+const REST_BARS = 27;
+/** The first bar's multi-bar rest (x 137–259, on the middle staff line y ≈ 97.5) and the four
+ *  beats drawn over it, placed as in the recording. */
+const REST = { x0: 137, x1: 260, y: 97.5 };
+const BEAT_X = [153.1, 186.8, 220.5, 254.2];
+const BEZEL = 34; // the iPad's black border, in display pixels
 
 /** The palette on the right (x 800–834): the eraser, then the colours. */
 const PALETTE = [
@@ -53,9 +42,8 @@ export function PlayerPrototype({ className = "", style }: { className?: string;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [k, setK] = useState(0); // stage scale
-  const [phase, setPhase] = useState<"idle" | "count" | "play">("idle");
-  const [beat, setBeat] = useState(-1); // count-in beat 0..3
-  const [bar, setBar] = useState(0); // index into BARS while playing (1.. = after the count-in)
+  const [playing, setPlaying] = useState(false);
+  const [tick, setTick] = useState(0); // beats since Start
   const [edit, setEdit] = useState(false);
   const [tool, setTool] = useState<Tool>("#ff0400");
   const timers = useRef<number[]>([]);
@@ -63,7 +51,7 @@ export function PlayerPrototype({ className = "", style }: { className?: string;
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setK(el.getBoundingClientRect().width / W));
+    const ro = new ResizeObserver(() => setK(el.getBoundingClientRect().width / (W + 2 * BEZEL)));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -94,24 +82,11 @@ export function PlayerPrototype({ className = "", style }: { className?: string;
 
   const start = useCallback(() => {
     clearTimers();
-    setPhase("count");
-    setBar(0);
-    for (let b = 0; b < 4; b++) timers.current.push(window.setTimeout(() => setBeat(b), b * BEAT));
-    const playFrom = 4 * BEAT;
-    timers.current.push(
-      window.setTimeout(() => {
-        setPhase("play");
-        setBeat(-1);
-        setBar(1);
-      }, playFrom),
-    );
-    for (let i = 2; i < BARS.length; i++) timers.current.push(window.setTimeout(() => setBar(i), playFrom + (i - 1) * BAR));
-    timers.current.push(
-      window.setTimeout(() => {
-        setPhase("idle");
-        setBar(0);
-      }, playFrom + (BARS.length - 1) * BAR),
-    );
+    setTick(0);
+    setPlaying(true);
+    const total = REST_BARS * 4;
+    for (let i = 1; i < total; i++) timers.current.push(window.setTimeout(() => setTick(i), i * BEAT));
+    timers.current.push(window.setTimeout(() => setPlaying(false), total * BEAT));
   }, []);
 
   // drawing (edit mode only)
@@ -153,49 +128,39 @@ export function PlayerPrototype({ className = "", style }: { className?: string;
     drawing.current = null;
   };
 
-  const cur = BARS[bar];
-  const barNumber = phase === "play" ? bar : 1;
-  const countBar = BARS[0];
+  const beat = tick % 4;
+  const barNumber = playing ? Math.floor(tick / 4) + 1 : 1;
+  const bz = BEZEL * k;
   return (
-    <div ref={boxRef} className={`select-none overflow-hidden bg-white ${className}`} style={{ aspectRatio: `${W} / ${H}`, ...style }}>
+    <div ref={boxRef} className={`select-none ${className}`} style={{ aspectRatio: `${W + 2 * BEZEL} / ${H + 2 * BEZEL}`, ...style }}>
+      {/* the iPad (it fills the box given): a black border with rounded corners and the front camera */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 block"
+        style={{ borderRadius: 62 * k, background: "#0c0c0c", boxShadow: `inset 0 0 0 ${Math.max(1, 2.5 * k)}px #3a3a3c, 0 ${18 * k}px ${50 * k}px rgba(0,0,0,0.45)` }}
+      >
+        <span className="absolute block rounded-full" style={{ left: "50%", top: bz / 2 - 4 * k, width: 8 * k, height: 8 * k, marginLeft: -4 * k, background: "#26262a" }} />
+      </span>
+      <div className="absolute overflow-hidden bg-white" style={{ left: bz, top: bz, width: W * k, height: H * k, borderRadius: 26 * k }}>
       <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${k})` }}>
         <img src={asset("/photo/player-display.webp")} alt="The Q player: Dvořák, Symphony No. 8, the oboe part" width={W} height={H} className="absolute inset-0 size-full max-w-none" draggable={false} />
 
-        {/* the bar being played: lit, with the playhead running through it */}
-        {phase === "play" && cur && (
-          <>
-            <span
-              aria-hidden
-              className="absolute"
-              style={{ left: cur.x0, top: cur.top - 16, width: cur.x1 - cur.x0, height: cur.bottom - cur.top + 32, background: "rgba(255,4,0,0.08)", borderRadius: 3 }}
-            />
-            <span
-              key={bar}
-              aria-hidden
-              className="q-playhead absolute"
-              style={{ left: cur.x0, top: cur.top - 16, height: cur.bottom - cur.top + 32, width: 2.5, background: "#ff0400", "--w": `${cur.x1 - cur.x0}px`, animationDuration: `${BAR}ms` } as React.CSSProperties}
-            />
-          </>
+        {/* the conductor's count over the 27-bar rest: four numbered beats, the current one red */}
+        {playing && (
+          <span aria-hidden className="absolute block" style={{ left: REST.x0, top: REST.y - 8, width: REST.x1 - REST.x0, height: 16 }}>
+            <span className="absolute inset-0 block bg-white" />
+            <span className="absolute block bg-black" style={{ left: 0, right: 0, top: 7.4, height: 1.3 }} />
+            {BEAT_X.map((x, b) => (
+              <span
+                key={b}
+                className="absolute flex items-center justify-center rounded-full text-white"
+                style={{ left: x - REST.x0 - 7.5, top: 0.5, width: 15, height: 15, fontSize: 10.5, lineHeight: 1, fontFamily: "var(--font-serif)", background: b === beat ? "#ff2a12" : "#000" }}
+              >
+                {b + 1}
+              </span>
+            ))}
+          </span>
         )}
-
-        {/* the count-in: four beats on the first bar, the current one red */}
-        {phase === "count" &&
-          [0, 1, 2, 3].map((b) => (
-            <span
-              key={b}
-              aria-hidden
-              className="absolute rounded-full transition-transform duration-150"
-              style={{
-                left: countBar.x0 + ((countBar.x1 - countBar.x0) * (b + 0.5)) / 4 - 9,
-                top: (countBar.top + countBar.bottom) / 2 - 9,
-                width: 18,
-                height: 18,
-                background: b === beat ? "#ff0400" : "#111",
-                transform: b <= beat ? "scale(1)" : "scale(0)",
-                boxShadow: b === beat ? "0 0 0 4px rgba(255,4,0,0.18)" : "none",
-              }}
-            />
-          ))}
 
         {/* bar number in the top bar */}
         <span aria-live="polite" className="absolute flex items-center justify-center bg-white" style={{ left: 600, top: 3, width: 55, height: 30, fontSize: 25, fontFamily: "var(--font-serif)", color: "#000" }}>
@@ -256,16 +221,17 @@ export function PlayerPrototype({ className = "", style }: { className?: string;
         ))}
 
         {/* Start */}
-        {phase === "idle" && (
-          <button
-            type="button"
-            onClick={start}
-            className="q-start absolute flex items-center justify-center rounded-[50%] bg-black text-white"
-            style={{ left: W / 2 - 74, top: 430, width: 148, height: 84, fontSize: 30, fontFamily: "var(--font-serif)" }}
-          >
-            Start
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={start}
+          tabIndex={playing ? -1 : 0}
+          aria-hidden={playing}
+          className={`absolute flex items-center justify-center rounded-[50%] bg-black text-white transition-opacity duration-500${playing ? " pointer-events-none opacity-0" : " q-start"}`}
+          style={{ left: W / 2 - 74, top: 430, width: 148, height: 84, fontSize: 30, fontFamily: "var(--font-serif)" }}
+        >
+          Start
+        </button>
+      </div>
       </div>
     </div>
   );

@@ -85,7 +85,8 @@ const queCopy = ["Que,", "play", "perfect."] as const;
 const helloWeAre = ["We are"] as const;
 const helloYourCue = ["your cue"] as const;
 const leftCopy = ["The new sheet system,", "for tablets & Ipads"] as const;
-const rightCopy = ["The live orchestra sheet system"] as const;
+// two lines, so it starts clear of the stand's desk (its edge is at x ≈ 1049) and still ends before the corner (1294)
+const rightCopy = ["The live orchestra", "sheet system"] as const;
 /*
  * Each group starts when it scrolls into view (data-reveal + RevealOnView); the delays below are
  * counted from that moment. Groups already on screen when the page opens start right away.
@@ -331,7 +332,7 @@ export default function Home() {
         <p
           data-reveal="stand"
           className="absolute whitespace-nowrap leading-[1.167] tracking-[-0.02em]"
-          style={{ left: u(961), top: u(1169), fontSize: u(24), color: panelText }}
+          style={{ left: u(1068), top: u(1141), fontSize: u(24), color: panelText }}
         >
           <RiseText lines={rightCopy} start={T.right} step={70} />
         </p>

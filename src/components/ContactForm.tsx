@@ -8,19 +8,25 @@ import { useState } from "react";
  * 26, placeholders #B0A5A5, letter spacing -4%. On desktop the boxes keep their Figma positions
  * (relative to y 4095); on mobile they stack.
  *
- * This is a student concept site with no server, so nothing is sent: the button shows a short note
- * saying so instead of pretending to submit.
+ * The V button animates (hover: a light fill starts to rise; click: it fills, the V flies up and drops
+ * back in, the fields clear) so the visitor sees the message "go". This is a student concept site with
+ * no server, so nothing is actually delivered, and a small note under the form says so.
  */
 const u = (n: number) => `calc(var(--u) * ${n})`;
 const box = "border-[0.8px] border-[#f0e6e6] bg-transparent text-[#f0e6e6] outline-none placeholder:text-[#b0a5a5] focus:border-white";
 
 export function ContactForm({ mobile = false }: { mobile?: boolean }) {
-  const [sent, setSent] = useState(false);
-  const onSubmit = (e: React.FormEvent) => {
+  const [sent, setSent] = useState(false); // the note stays once shown
+  const [flying, setFlying] = useState(0); // a new key per click replays the animation
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    e.currentTarget.reset();
     setSent(true);
+    setFlying((n) => n + 1);
   };
-  const note = sent ? "Thanks! This is a concept site, so nothing was sent." : "";
+  const note = sent ? "Sent! (A concept site: the message isn’t delivered anywhere.)" : "";
+  const sendClass = `q-send ${flying ? "is-sent" : ""}`;
+  const V = <span key={flying} className="q-send__v">V</span>;
 
   if (mobile) {
     return (
@@ -31,8 +37,8 @@ export function ContactForm({ mobile = false }: { mobile?: boolean }) {
         </div>
         <div className="flex gap-3">
           <textarea aria-label="Message" name="message" placeholder="What’s on your jam?|" rows={3} className={`${box} min-w-0 flex-1 resize-none p-2`} />
-          <button type="submit" aria-label="Send" className={`${box} w-16 text-[#b0a5a5] hover:text-[#f0e6e6]`}>
-            V
+          <button type="submit" aria-label="Send" onAnimationEnd={() => setFlying(0)} className={`${box} ${sendClass} w-16 text-[#b0a5a5] hover:text-[#f0e6e6]`}>
+            {V}
           </button>
         </div>
         <p role="status" className="text-xs opacity-70">{note}</p>
@@ -70,10 +76,11 @@ export function ContactForm({ mobile = false }: { mobile?: boolean }) {
       <button
         type="submit"
         aria-label="Send"
-        className={`${box} absolute text-[#b0a5a5] transition-colors hover:text-[#f0e6e6]`}
+        onAnimationEnd={() => setFlying(0)}
+        className={`${box} ${sendClass} absolute text-[#b0a5a5] transition-colors hover:text-[#f0e6e6]`}
         style={{ left: u(1165), top: u(99), width: u(129), height: u(113), ...f }}
       >
-        V
+        {V}
       </button>
       <p role="status" className="absolute opacity-70" style={{ left: u(436), top: u(226), fontSize: u(14), color: "#f0e6e6", letterSpacing: 0 }}>
         {note}
